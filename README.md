@@ -161,6 +161,43 @@ Setting khusus satu mesin (tidak ikut git): `~/.bashrc.local` dan `~/.profile.lo
 
 ---
 
+## 🚚 Pindah folder / partisi
+
+Lokasi repo tercatat di 4 tempat:
+
+- `~/.bashrc`
+- profil PowerShell
+- env `DOTFILES` dan `STARSHIP_CONFIG`
+- skrip Clink untuk CMD
+
+Setelah memindahkan folder (misal ke `D:\dotfiles`), jalankan sekali dari lokasi baru:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\dotfiles\install.ps1 -SkipPackages -SkipFont
+```
+
+Kalau lupa, shell tidak rusak, tapi menampilkan pesan
+"dotfiles tidak ditemukan di … jalankan install.ps1 dari lokasi barunya".
+
+---
+
+## 🙈 Yang tidak ikut ke git (`.gitignore`)
+
+| Pola | Isi |
+|---|---|
+| `fastfetch/logo.local.txt`, `*.local`, `*.local.*` | Logo dari foto pribadi & setting khusus mesin |
+| `*.bak-*` | Backup yang dibuat installer |
+| `__pycache__/`, `*.pyc`, `.venv/` | Sisa Python |
+| `.vscode/`, `.idea/`, `*.swp`, `Thumbs.db`, `desktop.ini`, `.DS_Store` | File editor & OS |
+
+Aturan baris file ada di `.gitattributes`:
+
+- Semua file memakai LF, karena bash error kalau ketemu CRLF.
+- Kecuali `.ps1`, `.bat`, dan `.cmd`, yang memakai CRLF.
+- Gambar dan font ditandai biner.
+
+---
+
 ## ↩️ Mengembalikan
 
 Kembalikan file `*.bak-<tanggal>` yang dibuat installer:
