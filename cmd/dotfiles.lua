@@ -9,9 +9,15 @@ os.execute("chcp 65001 >nul")
 -- Aliases (doskey macros)
 os.execute('doskey /macrofile="' .. dot .. '\\cmd\\aliases.doskey"')
 
--- Greeting once per window
+-- Greeting once per window. DOTFILES_GREETED is inherited, so a window opened with
+-- `start` would skip it: also greet when cmd's banner sits on the first line,
+-- which only happens in a brand-new window (a nested `cmd` prints it lower down).
+local function fresh_window()
+  if not (console and console.getlinetext) then return false end
+  return (console.getlinetext(1) or ""):find("^Microsoft Windows %[") ~= nil
+end
 local greeted = os.getenv("DOTFILES_GREETED")
-if not greeted or greeted == "" then
+if not greeted or greeted == "" or fresh_window() then
   os.setenv("DOTFILES_GREETED", "1")
   -- wipe cmd's "Microsoft Windows [Version...]" banner, however cmd was started
   io.write("\27[2J\27[3J\27[H")
