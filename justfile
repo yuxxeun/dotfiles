@@ -65,7 +65,11 @@ font-size size:
     & '{{dot}}\scripts\font-size.ps1' {{size}}
     & '{{dot}}\install.ps1' -SkipPackages -SkipFont
 
-# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | packages | justfile
+# Catppuccin + Nerd Font for VS Code (theme, icons, font, indent) and Hyper
+editors:
+    & '{{dot}}\scripts\editors.ps1'
+
+# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | vscode | hyper | packages | justfile
 edit what="prompt":
     & '{{dot}}\scripts\edit.ps1' {{what}}
 

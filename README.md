@@ -63,6 +63,7 @@ dot                      # daftar semua perintah
 | `dot logo-color foto.jpg` | logo foto berwarna |
 | `dot logo-reset` | kembali ke logo synthwave |
 | `dot show` | tampilkan logo + info sistem |
+| `dot editors` | tema Catppuccin + Nerd Font untuk VS Code (juga Cursor/Windsurf) & Hyper |
 | `dot font-size 15` | ubah ukuran font Windows Terminal + Git Bash |
 | `dot edit prompt` | buka config prompt |
 | `dot doctor` | cek semua terpasang & terhubung dengan benar |
@@ -78,6 +79,23 @@ dot                      # daftar semua perintah
 
 `dot edit` bisa membuka: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `alias-cmd`,
 `mintty`, `packages`, `justfile`. Editornya `$env:EDITOR`, atau VS Code, atau Notepad.
+
+---
+
+## 🧑‍💻 VS Code & editor lain
+
+`install.ps1` (atau `dot editors`) juga merapikan VS Code, dan Cursor / Windsurf / VSCodium kalau terpasang:
+
+- Tema **Catppuccin Mocha** + ikon Catppuccin (ekstensi dipasang otomatis)
+- Font **JetBrainsMono Nerd Font** di editor & terminal, jadi ikon prompt tidak kotak lagi
+- Editor ukuran 15, line height 1.7, ligature; terminal ukuran 14
+- Indentasi 2 spasi (Python/PHP/Rust/Java 4, Go pakai tab), dengan deteksi otomatis per file
+- Kursor halus, bracket pair guide, sticky scroll, tanpa minimap
+
+Setting lain milikmu **tidak dihapus**; hanya kunci di `editors/vscode.json` yang ditimpa
+(file lama di-backup sebagai `settings.json.bak-*`).
+Ubah sesuka hati dengan `dot edit vscode`, lalu `dot editors`.
+Hyper diberi Nerd Font yang sama (warnanya dari plugin `@catppuccin/hyper`).
 
 ---
 
@@ -108,7 +126,8 @@ dotfiles/
 ├─ bootstrap.ps1            # perintah satu baris untuk mesin baru
 ├─ install.ps1              # installer utama
 ├─ justfile                 # perintah cepat (dot / just)
-├─ scripts/                 # doctor, show, edit, font-size
+├─ editors/                 # VS Code & Hyper (Catppuccin + Nerd Font)
+├─ scripts/                 # doctor, show, edit, font-size, editors
 ├─ packages.txt             # daftar aplikasi (winget)
 ├─ bash/bashrc              # Git Bash: alias, prompt, logo
 ├─ powershell/profile.ps1   # PowerShell 5.1 & 7

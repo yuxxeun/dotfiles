@@ -10,6 +10,8 @@ $files = [ordered]@{
   cmd       = 'cmd\dotfiles.lua'
   'alias-cmd' = 'cmd\aliases.doskey'
   mintty    = 'mintty\minttyrc'
+  vscode    = 'editors\vscode.json'
+  hyper     = 'editors\hyper.json'
   packages  = 'packages.txt'
   justfile  = 'justfile'
 }
@@ -20,4 +22,4 @@ if (-not $files.Contains($What)) {
 $path = Join-Path $dot $files[$What]
 $editor = if ($env:EDITOR) { $env:EDITOR } elseif (Get-Command code -ErrorAction SilentlyContinue) { 'code' } else { 'notepad' }
 & $editor $path
-if ($What -in 'theme', 'mintty') { Write-Host "Setelah disimpan, jalankan: just apply" -ForegroundColor DarkGray }
+if ($What -in 'theme', 'mintty', 'vscode', 'hyper') { Write-Host "Setelah disimpan, jalankan: just apply" -ForegroundColor DarkGray }

@@ -141,6 +141,9 @@ Backup "$HOME\.minttyrc"
 Copy-Item "$Dot\mintty\minttyrc" "$HOME\.minttyrc" -Force
 Say 'Git Bash window (mintty) themed'
 
+# VS Code (+ forks) and Hyper: Catppuccin theme/icons, Nerd Font, indentation
+& "$Dot\scripts\editors.ps1"
+
 # ── 4. Windows Terminal ──────────────────────────────────────
 if (-not $SkipTerminal) {
   Step 'Windows Terminal (Catppuccin Mocha)'

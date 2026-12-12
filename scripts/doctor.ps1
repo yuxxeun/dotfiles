@@ -36,6 +36,15 @@ Check ((Test-Path $wt) -and (Select-String -Path $wt -SimpleMatch 'Catppuccin Mo
 $d = Get-ItemProperty 'HKCU:\Console\%%Startup' -ErrorAction SilentlyContinue
 Check ($d.DelegationTerminal -eq '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}') 'default terminal app' 'just apply'
 
+Write-Host "`nEditors"
+$vs = "$env:APPDATA\Code\User\settings.json"
+if (Test-Path $vs) {
+  Check (Select-String -Path $vs -SimpleMatch 'Catppuccin Mocha' -Quiet) 'VS Code: Catppuccin theme' 'dot editors'
+  Check (Select-String -Path $vs -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'VS Code: Nerd Font (icons in terminal)' 'dot editors'
+}
+$hy = "$env:APPDATA\Hyper\.hyper.js"
+if (Test-Path $hy) { Check (Select-String -Path $hy -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'Hyper: Nerd Font' 'dot editors' }
+
 Write-Host "`nLogo"
 if (Test-Path "$dot\fastfetch\logo.local.txt") { Write-Host "  [ok] photo logo (logo.local.txt)" -ForegroundColor Green }
 else { Write-Host "  [ok] synthwave logo (change with: just logo <photo>)" -ForegroundColor Green }
