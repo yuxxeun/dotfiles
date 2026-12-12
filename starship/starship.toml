@@ -151,5 +151,8 @@ min_time = 2000
 format = "[took $duration](overlay1)"
 
 [character]
-success_symbol = "[❯](bold mauve)"
-error_symbol = "[❯](bold red)"
+# Nerd Font cat (md-cat, U+F011B) - turns red when the last command failed.
+# Other animals in the font: \U000F0A43 dog, \U000F0EC0 penguin, \U000F0907 rabbit,
+# \U000F01E5 duck, \U000F03D2 owl, \U000F0CD7 turtle,  paw
+success_symbol = "[\U000F011B ❯](bold mauve)"
+error_symbol = "[\U000F011B ❯](bold red)"
