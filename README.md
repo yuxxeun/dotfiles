@@ -54,7 +54,7 @@ Day-to-day tasks live in the [`justfile`](justfile). Run them from any directory
 |---|---|
 | `dot` | list all tasks |
 | `dot apply` | re-apply configs after editing or moving the repo |
-| `dot update` | pull and re-apply |
+| `dot update` | pull, install any missing apps, re-apply |
 | `dot doctor` | check that everything is installed and linked |
 | `dot edit <name>` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `mintty`, `vscode`, `hyper`, `packages` |
 | `dot font-size 15` | font size for Windows Terminal and Git Bash |

@@ -20,10 +20,10 @@ install:
 apply:
     & '{{dot}}\install.ps1' -SkipPackages -SkipFont
 
-# pull the latest dotfiles from GitHub and re-apply
+# pull the latest dotfiles from GitHub, install any missing apps, re-apply
 update:
     git -C '{{dot}}' pull --ff-only
-    & '{{dot}}\install.ps1' -SkipPackages -SkipFont
+    & '{{dot}}\install.ps1'
 
 # check that everything is installed and wired up
 doctor:

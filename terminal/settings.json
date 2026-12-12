@@ -16,8 +16,8 @@
   },
   "global": {
     "theme": "Mocha",
-    "initialCols": 110,
-    "initialRows": 30,
+    "initialCols": 96,
+    "initialRows": 22,
     "centerOnLaunch": true,
     "copyOnSelect": true
   },
