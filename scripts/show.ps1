@@ -3,15 +3,39 @@ $dot = Split-Path $PSScriptRoot
 $cfg = "$dot\fastfetch\config.jsonc"
 $local = "$dot\fastfetch\logo.local.txt"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-# winget puts fastfetch in WinGet\Links; a shell opened before install (or a broken PATH) may lack it
-if (-not (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
-  $env:Path += ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+
+# Find fastfetch even when this shell's PATH is stale or broken: the saved PATH first,
+# then the places winget (user or machine scope) and scoop put it.
+$ff = Get-Command fastfetch -ErrorAction SilentlyContinue
+if (-not $ff) {
+  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
+              [Environment]::GetEnvironmentVariable('Path', 'User')
+  $ff = Get-Command fastfetch -ErrorAction SilentlyContinue
 }
+if (-not $ff) {
+  $ff = @(
+    "$env:LOCALAPPDATA\Microsoft\WinGet\Links\fastfetch.exe"
+    "$env:ProgramFiles\WinGet\Links\fastfetch.exe"
+    "$env:ProgramFiles\fastfetch\fastfetch.exe"
+    "$env:USERPROFILE\scoop\shims\fastfetch.exe"
+  ) + @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Fastfetch-cli.Fastfetch*",
+                      "$env:ProgramFiles\WinGet\Packages\Fastfetch-cli.Fastfetch*" `
+          -Recurse -Filter fastfetch.exe -ErrorAction SilentlyContinue | ForEach-Object FullName) |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+}
+if (-not $ff) {
+  Write-Host 'fastfetch belum terinstall. Install dengan:' -ForegroundColor Red
+  Write-Host '  winget install --id Fastfetch-cli.Fastfetch -e' -ForegroundColor Yellow
+  Write-Host 'lalu tutup dan buka lagi terminalnya.' -ForegroundColor Red
+  exit 1
+}
+if ($ff -isnot [string]) { $ff = $ff.Source }
+
 if (Test-Path $local) {
   $w, $h = 28, 13
   $size = "$dot\fastfetch\logo.local.size"
   if (Test-Path $size) { $w, $h = (Get-Content $size -TotalCount 1).Trim() -split '\s+' }
-  fastfetch -c $cfg --logo $local --logo-width $w --logo-height $h
+  & $ff -c $cfg --logo $local --logo-width $w --logo-height $h
 } else {
-  fastfetch -c $cfg --logo "$dot\fastfetch\logo.txt"
+  & $ff -c $cfg --logo "$dot\fastfetch\logo.txt"
 }
