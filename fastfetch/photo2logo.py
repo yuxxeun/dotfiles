@@ -8,6 +8,10 @@ Delete logo.local.txt to go back.
 
   --square   square crop instead of the default round "avatar" crop
   --gray     black & white (high contrast)
+  --pixel    chunky pixel-art (big square pixels, 5-tone palette, dithering)
+  --palette  for --pixel: mocha (default), mono, lavender
+  --dither   for --pixel: dithering strength 0..1.5 (0 = flat posterized)
+  --chunky   for --pixel: extra-big pixels (half the resolution)
   --zoom     >1 zooms in (e.g. 1.4 for a tighter face crop)
   --x/--y    crop centre, 0..1 (default: middle of the photo)
 """
@@ -18,10 +22,21 @@ COLS, ROWS = 32, 15                # must match logo width/height in config.json
 PX_W, PX_H = COLS, ROWS * 2        # 2 pixels per text row
 CELL_ASPECT = 1.2                  # a half-block "pixel" is ~1.2x taller than wide
 
+# dark -> light tones for --pixel
+PALETTES = {
+    "mocha":    ["#11111b", "#313244", "#585b70", "#9399b2", "#cdd6f4"],   # Catppuccin greys
+    "mono":     ["#0d0d0d", "#3a3a3a", "#7a7a7a", "#bdbdbd", "#f2f2f2"],   # true black & white
+    "lavender": ["#11111b", "#45475a", "#7f849c", "#b4befe", "#f5e0dc"],   # greys + lavender glow
+}
+
 ap = argparse.ArgumentParser()
 ap.add_argument("image")
 ap.add_argument("--square", action="store_true")
 ap.add_argument("--gray", action="store_true")
+ap.add_argument("--pixel", action="store_true")
+ap.add_argument("--palette", default="mocha", choices=["mocha", "mono", "lavender"])
+ap.add_argument("--dither", type=float, default=0.8)
+ap.add_argument("--chunky", action="store_true")
 ap.add_argument("--zoom", type=float, default=1.0)
 ap.add_argument("--x", type=float, default=0.5)
 ap.add_argument("--y", type=float, default=0.5)
@@ -62,7 +77,33 @@ def px(x, y):
     return small.getpixel((x, y))
 
 lines = []
-for r in range(0, PX_H, 2):
+def quantize(gray, w, h):
+    """Map a greyscale image to the palette with ordered (Bayer) dithering."""
+    pal = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in PALETTES[args.palette]]
+    g = ImageOps.autocontrast(gray, cutoff=1).resize((w, h), Image.LANCZOS)
+    bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    n, q = len(pal), Image.new("RGB", (w, h))
+    for y in range(h):
+        for x in range(w):
+            v = g.getpixel((x, y)) / 255 * (n - 1) + (bayer[y % 4][x % 4] / 16 - 0.47) * args.dither
+            q.putpixel((x, y), pal[max(0, min(n - 1, round(v)))])
+    return q
+
+if args.pixel and args.chunky:
+    # big pixels: each one is "██" (2 columns x 1 row)
+    GW, GH = COLS // 2, ROWS
+    q = quantize(img.convert("L"), GW, GH)
+    gmask = mask.resize((GW, GH), Image.BOX) if mask is not None else None
+    for y in range(GH):
+        out = []
+        for x in range(GW):
+            if gmask is not None and gmask.getpixel((x, y)) < 128: out.append("\x1b[0m  ")
+            else: out.append("\x1b[38;2;%d;%d;%dm\u2588\u2588" % q.getpixel((x, y)))
+        lines.append("".join(out) + "\x1b[0m")
+elif args.pixel:
+    # half-block pixels, limited palette + dithering
+    small = quantize(img.convert("L"), PX_W, PX_H)
+for r in ([] if (args.pixel and args.chunky) else range(0, PX_H, 2)):
     out = []
     for x in range(PX_W):
         top, bot = px(x, r), px(x, r + 1)

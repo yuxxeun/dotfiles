@@ -118,6 +118,16 @@ Opsi:
 | `--x 0.4 --y 0.3` | geser titik tengah potongan (0–1) |
 | `--square` | potongan kotak, bukan bulat |
 | `--gray` | hitam-putih |
+| `--pixel` | gaya pixel-art: 5 warna + dithering retro |
+| `--palette mocha\|mono\|lavender` | palet untuk `--pixel` (abu Catppuccin / hitam-putih / lavender) |
+| `--dither 0.4` | kekuatan dithering, `0` = rata tanpa pola |
+| `--chunky` | piksel ekstra besar (resolusi setengah) |
+
+Contoh yang terpasang sekarang:
+
+```powershell
+python $HOME\dotfiles\fastfetch\photo2logo.py $HOME\Pictures\noFilter.jpg --square --pixel --palette mocha --dither 0.4 --x 0.75
+```
 
 Butuh Python + Pillow: `pip install pillow`.
 
