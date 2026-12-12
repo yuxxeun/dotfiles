@@ -32,6 +32,7 @@ ap.add_argument("--cols", type=int, default=28)
 ap.add_argument("--rows", type=int, default=13)
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.local.txt"))
 args = ap.parse_args()
+args.image = os.path.expanduser(args.image)          # allow ~/Pictures/me.jpg
 COLS, ROWS = args.cols, args.rows
 PX_W, PX_H = COLS, ROWS * 2       # one half-block = one pixel
 

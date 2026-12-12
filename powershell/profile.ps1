@@ -40,6 +40,7 @@ Set-Alias curl curl.exe
 function myip    { curl.exe -s https://ifconfig.me; "" }
 function weather { curl.exe -s "wttr.in/?0" }
 function dotup   { git -C $env:DOTFILES pull --ff-only; . $PROFILE }
+function dot     { just --justfile "$env:DOTFILES\justfile" --working-directory $env:DOTFILES @args }   # dotfiles tasks from anywhere
 
 $local = "$HOME\.profile.local.ps1"
 if (Test-Path $local) { . $local }

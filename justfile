@@ -1,0 +1,96 @@
+# dotfiles tasks. Run `dot` (from anywhere) or `just` (in this folder) to list them,
+# e.g.  dot logo ~/Pictures/me.jpg --zoom 1.3
+set quiet := true
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+
+dot := justfile_directory()
+ff  := dot / "fastfetch"
+
+# list all recipes
+default:
+    just --justfile '{{justfile()}}' --list --unsorted
+
+# ── Setup ─────────────────────────────────────────────────────
+
+# full install: apps, font, shells, Windows Terminal + Git Bash theme
+install:
+    & '{{dot}}\install.ps1'
+
+# re-apply configs & theme (after editing, or after moving this folder)
+apply:
+    & '{{dot}}\install.ps1' -SkipPackages -SkipFont
+
+# pull the latest dotfiles from GitHub and re-apply
+update:
+    git -C '{{dot}}' pull --ff-only
+    & '{{dot}}\install.ps1' -SkipPackages -SkipFont
+
+# check that everything is installed and wired up
+doctor:
+    & '{{dot}}\scripts\doctor.ps1'
+
+# Python image library needed by the logo tools
+deps:
+    python -m pip install --user --upgrade pillow
+
+# ── Logo ──────────────────────────────────────────────────────
+
+# photo -> pixel-art logo. Extra options: --zoom 1.3 --x 0.7 --y 0.4 --cols 28 --rows 13 --tones 6 --round
+logo image *args:
+    Set-Location '{{invocation_directory()}}'; python '{{ff}}\photo2logo.py' '{{image}}' {{args}}
+    & '{{dot}}\scripts\show.ps1'
+
+# same, but keep the photo's colours
+logo-color image *args:
+    Set-Location '{{invocation_directory()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --colors 12 {{args}}
+    & '{{dot}}\scripts\show.ps1'
+
+# back to the default synthwave logo
+logo-reset:
+    Remove-Item '{{ff}}\logo.local.*' -ErrorAction SilentlyContinue; 'Logo kembali ke synthwave.'
+    & '{{dot}}\scripts\show.ps1'
+
+# rebuild the synthwave logo after editing gen_logo.py
+logo-synthwave:
+    python '{{ff}}\gen_logo.py'
+
+# show the logo + system info
+show:
+    & '{{dot}}\scripts\show.ps1'
+
+# ── Look & feel ───────────────────────────────────────────────
+
+# font size for Windows Terminal + Git Bash window, e.g.  just font-size 15
+font-size size:
+    & '{{dot}}\scripts\font-size.ps1' {{size}}
+    & '{{dot}}\install.ps1' -SkipPackages -SkipFont
+
+# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | packages | justfile
+edit what="prompt":
+    & '{{dot}}\scripts\edit.ps1' {{what}}
+
+# ── Apps ──────────────────────────────────────────────────────
+
+# install an app and remember it, e.g.  just add-app BurntSushi.ripgrep.MSVC rg
+add-app id cmd:
+    winget install --id {{id}} -e --accept-source-agreements --accept-package-agreements
+    Add-Content '{{dot}}\packages.txt' ('{0,-27} {1}' -f '{{id}}', '{{cmd}}')
+
+# list the apps the installer manages
+apps:
+    Get-Content '{{dot}}\packages.txt' | Where-Object { $_ -and -not $_.StartsWith('#') }
+
+# ── Git ───────────────────────────────────────────────────────
+
+# show what changed
+status:
+    git -C '{{dot}}' status --short
+
+# commit everything, e.g.  just save "ganti warna prompt"
+save msg="update dotfiles":
+    git -C '{{dot}}' add -A
+    git -C '{{dot}}' commit -m '{{msg}}'
+
+# push to GitHub
+push:
+    git -C '{{dot}}' push

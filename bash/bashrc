@@ -44,6 +44,7 @@ alias open='start'
 alias myip='curl -s https://ifconfig.me; echo'
 alias weather='curl -s "wttr.in/?0"'
 alias reload='source ~/.bashrc'
+alias dot='just --justfile "$DOTFILES/justfile" --working-directory "$DOTFILES"'   # dotfiles tasks from anywhere
 alias dotup='git -C "$DOTFILES" pull --ff-only && reload'
 
 HISTSIZE=10000

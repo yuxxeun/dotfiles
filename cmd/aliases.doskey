@@ -8,3 +8,4 @@ pwd=cd
 myip=curl -s https://ifconfig.me
 weather=curl -s "wttr.in/?0"
 dotup=git -C "%DOTFILES%" pull --ff-only
+dot=just --justfile "%DOTFILES%\justfile" --working-directory "%DOTFILES%" $*

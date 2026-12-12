@@ -9,3 +9,5 @@ sharkdp.bat                 bat
 junegunn.fzf                fzf
 ajeetdsouza.zoxide          zoxide
 chrisant996.Clink           clink
+Casey.Just                  just
+Python.Python.3.12          python

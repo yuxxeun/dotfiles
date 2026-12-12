@@ -47,6 +47,40 @@ Semua config otomatis menunjuk ke folder tempat repo berada.
 
 ---
 
+## ⚡ Perintah cepat: `dot`
+
+Semua pekerjaan sehari-hari ada di `justfile`. Jalankan dari **folder mana pun** dengan `dot`
+(bash, PowerShell, maupun CMD). Atau pakai `just` di dalam folder dotfiles.
+
+```powershell
+dot                      # daftar semua perintah
+```
+
+| Perintah | Fungsi |
+|---|---|
+| `dot logo ~/Pictures/foto.jpg` | ganti logo dari foto (pixel-art abu Catppuccin) |
+| `dot logo foto.jpg --zoom 1.3 --x 0.7` | sama, dengan potongan diatur |
+| `dot logo-color foto.jpg` | logo foto berwarna |
+| `dot logo-reset` | kembali ke logo synthwave |
+| `dot show` | tampilkan logo + info sistem |
+| `dot font-size 15` | ubah ukuran font Windows Terminal + Git Bash |
+| `dot edit prompt` | buka config prompt |
+| `dot doctor` | cek semua terpasang & terhubung dengan benar |
+| `dot apply` | terapkan ulang config & tema (setelah edit / pindah folder) |
+| `dot update` | ambil versi terbaru dari GitHub + terapkan |
+| `dot install` | instalasi lengkap |
+| `dot deps` | pasang Pillow (untuk `dot logo`) |
+| `dot add-app BurntSushi.ripgrep.MSVC rg` | pasang aplikasi + catat di `packages.txt` |
+| `dot apps` | daftar aplikasi yang dikelola |
+| `dot status` | lihat perubahan |
+| `dot save "pesan"` | commit semua perubahan |
+| `dot push` | push ke GitHub |
+
+`dot edit` bisa membuka: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `alias-cmd`,
+`mintty`, `packages`, `justfile`. Editornya `$env:EDITOR`, atau VS Code, atau Notepad.
+
+---
+
 ## ⚙️ Apa yang dilakukan `install.ps1`
 
 | Langkah | Detail |
@@ -73,6 +107,8 @@ Semua config otomatis menunjuk ke folder tempat repo berada.
 dotfiles/
 ├─ bootstrap.ps1            # perintah satu baris untuk mesin baru
 ├─ install.ps1              # installer utama
+├─ justfile                 # perintah cepat (dot / just)
+├─ scripts/                 # doctor, show, edit, font-size
 ├─ packages.txt             # daftar aplikasi (winget)
 ├─ bash/bashrc              # Git Bash: alias, prompt, logo
 ├─ powershell/profile.ps1   # PowerShell 5.1 & 7
