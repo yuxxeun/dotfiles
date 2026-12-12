@@ -109,28 +109,21 @@ Jadi semua perubahan cukup dilakukan di repo.
 python $HOME\dotfiles\fastfetch\photo2logo.py C:\path\ke\foto.jpg
 ```
 
-Hasilnya `fastfetch/logo.local.txt`: block-art berwarna dengan potongan bulat seperti avatar.
-File ini **tidak ikut ke git** (ada di `.gitignore`), jadi foto pribadi tidak ter-upload ke GitHub.
-Kalau file ini ada, semua shell memakainya. Hapus file itu untuk kembali ke logo synthwave.
+Hasilnya pixel-art bersih dengan 8 tingkat abu Catppuccin, ukuran 28×13 (setinggi kolom info).
 
-Opsi:
+- Disimpan sebagai `fastfetch/logo.local.txt` + `logo.local.size`.
+- Keduanya **tidak ikut ke git**, jadi foto pribadi tidak ter-upload.
+- Semua shell otomatis memakainya dan membaca ukurannya.
+- Hapus `logo.local.txt` untuk kembali ke logo synthwave.
 
 | Opsi | Fungsi |
 |---|---|
-| `--zoom 1.4` | potong lebih dekat ke wajah |
-| `--x 0.4 --y 0.3` | geser titik tengah potongan (0–1) |
-| `--square` | potongan kotak, bukan bulat |
-| `--gray` | hitam-putih |
-| `--pixel` | gaya pixel-art: 5 warna + dithering retro |
-| `--palette mocha\|mono\|lavender` | palet untuk `--pixel` (abu Catppuccin / hitam-putih / lavender) |
-| `--dither 0.4` | kekuatan dithering, `0` = rata tanpa pola |
-| `--chunky` | piksel ekstra besar (resolusi setengah) |
-
-Contoh yang terpasang sekarang:
-
-```powershell
-python $HOME\dotfiles\fastfetch\photo2logo.py $HOME\Pictures\noFilter.jpg --square --pixel --palette mocha --dither 0.4 --x 0.75
-```
+| `--cols 28 --rows 13` | ukuran logo (karakter) |
+| `--zoom 1.3` | potong lebih dekat ke wajah |
+| `--x 0.75 --y 0.5` | geser titik tengah potongan (0–1) |
+| `--tones 6` | jumlah tingkat abu (lebih sedikit = lebih "pixel") |
+| `--colors 12` | pakai warna asli foto, dibatasi 12 warna |
+| `--round` | potongan bulat seperti avatar |
 
 Butuh Python + Pillow: `pip install pillow`.
 

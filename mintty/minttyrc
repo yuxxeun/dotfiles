@@ -1,7 +1,8 @@
 # Git Bash window (mintty) - Catppuccin Mocha, same look as Windows Terminal.
 # install.ps1 copies this to ~/.minttyrc (dotfiles-stub: edit the repo copy, not ~/.minttyrc)
 
-Font=JetBrainsMono Nerd Font
+# GDI family name of JetBrainsMono Nerd Font (Windows Terminal uses the long name)
+Font=JetBrainsMono NF
 FontHeight=14
 FontSmoothing=full
 BoldAsFont=no

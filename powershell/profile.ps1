@@ -24,8 +24,13 @@ if (Test-Cmd eza) {
 if (Test-Cmd fastfetch) {
   function ff {
     $cfg = "$env:DOTFILES\fastfetch\config.jsonc"
-    $local = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo (40x18), not in git
-    if (Test-Path $local) { fastfetch.exe -c $cfg --logo $local --logo-width 40 --logo-height 18 @args }
+    $local = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo, not in git
+    if (Test-Path $local) {
+      $w, $h = 28, 13   # size written by photo2logo.py
+      $sizeFile = "$env:DOTFILES\fastfetch\logo.local.size"
+      if (Test-Path $sizeFile) { $w, $h = (Get-Content $sizeFile -TotalCount 1).Trim() -split '\s+' }
+      fastfetch.exe -c $cfg --logo $local --logo-width $w --logo-height $h @args
+    }
     else { fastfetch.exe -c $cfg --logo "$env:DOTFILES\fastfetch\logo.txt" @args }
   }
 }

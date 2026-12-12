@@ -16,9 +16,17 @@ if not greeted or greeted == "" then
   -- wipe cmd's "Microsoft Windows [Version...]" banner, however cmd was started
   io.write("\27[2J\27[3J\27[H")
   io.flush()
-  local logo, size = dot .. "\\fastfetch\\logo.local.txt", " --logo-width 40 --logo-height 18"   -- your own photo, not in git
+  local logo, size = dot .. "\\fastfetch\\logo.local.txt", ""   -- your own photo, not in git
   local f = io.open(logo, "r")
-  if f then f:close() else logo, size = dot .. "\\fastfetch\\logo.txt", "" end
+  if f then
+    f:close()
+    local w, h = 28, 13   -- size written by photo2logo.py
+    local sf = io.open(dot .. "\\fastfetch\\logo.local.size", "r")
+    if sf then w, h = sf:read("*n", "*n"); sf:close() end
+    size = " --logo-width " .. (w or 28) .. " --logo-height " .. (h or 13)
+  else
+    logo = dot .. "\\fastfetch\\logo.txt"
+  end
   os.execute('fastfetch -c "' .. dot .. '\\fastfetch\\config.jsonc" --logo "' .. logo .. '"' .. size)
 end
 

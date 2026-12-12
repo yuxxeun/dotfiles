@@ -27,8 +27,10 @@ has bat  && alias cat='bat --paging=never --style=plain'
 has wget || alias wget='curl -LO --progress-bar'
 # logo.local.txt (your own photo, not in git) wins over the default logo
 _ff() {
-  if [ -f "$DOTFILES/fastfetch/logo.local.txt" ]; then   # photo logo is 40x18
-    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.local.txt" --logo-width 40 --logo-height 18 "$@"
+  if [ -f "$DOTFILES/fastfetch/logo.local.txt" ]; then   # photo logo; size written by photo2logo.py
+    local w=28 h=13
+    [ -f "$DOTFILES/fastfetch/logo.local.size" ] && read -r w h < "$DOTFILES/fastfetch/logo.local.size"
+    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.local.txt" --logo-width "$w" --logo-height "$h" "$@"
   else
     command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.txt" "$@"
   fi

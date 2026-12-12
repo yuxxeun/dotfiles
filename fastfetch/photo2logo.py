@@ -2,7 +2,7 @@
 
     python photo2logo.py <image> [--colors 12] [--tones 8] [--zoom 1.0] [--x 0.5] [--y 0.5] [--round]
 
-Default: 8 Catppuccin grey tones, no dithering, 40x18 characters (40x36 pixels).
+Default: 8 Catppuccin grey tones, no dithering, 28x13 characters (about as tall as the info).
 Writes fastfetch/logo.local.txt, which git ignores, so personal photos stay on this machine.
 The shells use logo.local.txt when it exists, otherwise the synthwave logo.txt.
 Delete logo.local.txt to go back.
@@ -12,12 +12,11 @@ Delete logo.local.txt to go back.
   --zoom       >1 zooms in (e.g. 1.3 for a tighter face crop)
   --x/--y      crop centre, 0..1 (default: middle of the photo)
   --round      round "avatar" crop instead of square
+  --cols/--rows  logo size in characters (default 28 x 13)
 """
 import argparse, os
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
-COLS, ROWS = 40, 18               # keep in sync with LOCAL_LOGO_SIZE in the shell configs
-PX_W, PX_H = COLS, ROWS * 2       # one half-block = one pixel
 CELL_ASPECT = 1.2                 # a half-block pixel is ~1.2x taller than wide
 RAMP = ["#11111b", "#313244", "#585b70", "#9399b2", "#bac2de", "#f5e0dc"]   # Catppuccin Mocha
 
@@ -29,8 +28,12 @@ ap.add_argument("--zoom", type=float, default=1.0)
 ap.add_argument("--x", type=float, default=0.5)
 ap.add_argument("--y", type=float, default=0.5)
 ap.add_argument("--round", action="store_true")
+ap.add_argument("--cols", type=int, default=28)
+ap.add_argument("--rows", type=int, default=13)
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.local.txt"))
 args = ap.parse_args()
+COLS, ROWS = args.cols, args.rows
+PX_W, PX_H = COLS, ROWS * 2       # one half-block = one pixel
 
 def hexc(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def lerp(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
@@ -87,4 +90,7 @@ for r in range(0, PX_H, 2):
 
 with open(args.out, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(lines) + "\n")
+# the shells read this to tell fastfetch the logo size
+with open(os.path.splitext(args.out)[0] + ".size", "w", newline="\n") as f:
+    f.write("%d %d\n" % (COLS, ROWS))
 print("wrote", args.out, "(%dx%d)" % (COLS, ROWS))
