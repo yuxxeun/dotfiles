@@ -1,0 +1,11 @@
+# Unix line endings for everything (bash breaks on CRLF) ...
+* text=auto eol=lf
+# ... except Windows-only scripts
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# never touch these
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary

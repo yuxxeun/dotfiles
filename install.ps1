@@ -1,0 +1,205 @@
+<#
+  dotfiles installer for Windows - runs on Windows PowerShell 5.1 and PowerShell 7.
+  Works on a fresh machine and is safe to run again (anything it replaces is backed up).
+
+    powershell -ExecutionPolicy Bypass -File .\install.ps1 [-SkipPackages] [-SkipFont] [-SkipTerminal]
+#>
+param(
+  [switch]$SkipPackages,
+  [switch]$SkipFont,
+  [switch]$SkipTerminal,
+  [string]$TerminalSettings   # override settings.json path (for testing)
+)
+$ErrorActionPreference = 'Stop'
+$Dot  = $PSScriptRoot
+$Utf8 = New-Object System.Text.UTF8Encoding($false)
+$Stamp = Get-Date -Format yyyyMMdd-HHmmss
+
+function Say($m)  { Write-Host "  $m" -ForegroundColor DarkGray }
+function Step($m) { Write-Host "`n> $m" -ForegroundColor Magenta }
+function Warn($m) { Write-Host "  ! $m" -ForegroundColor Yellow }
+function Write-Text($path, $text) {
+  New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+  [IO.File]::WriteAllText($path, $text, $Utf8)
+}
+function Set-Prop($obj, $name, $value) { $obj | Add-Member -NotePropertyName $name -NotePropertyValue $value -Force }
+function Backup($path) {
+  if ((Test-Path $path) -and -not (Select-String -Path $path -Pattern 'dotfiles-stub' -Quiet)) {
+    Copy-Item $path "$path.bak-$Stamp"; Say "backup: $path.bak-$Stamp"
+  }
+}
+function Update-Path {
+  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
+              [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+Write-Host "`ndotfiles -> $Dot" -ForegroundColor Blue
+
+# ── 1. Packages ──────────────────────────────────────────────
+if (-not $SkipPackages) {
+  Step 'Packages (winget)'
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    throw 'winget not found. Install/update "App Installer" from the Microsoft Store, then run this again.'
+  }
+  $pkgs = Get-Content "$Dot\packages.txt" | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }
+  foreach ($line in $pkgs) {
+    $id, $cmd = $line.Trim() -split '\s+', 2
+    if ($cmd -and (Get-Command $cmd -ErrorAction SilentlyContinue)) { Say "$id (already)"; continue }
+    winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
+    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { Warn "${id}: winget exit code $LASTEXITCODE" }
+    else { Say "$id installed" }
+    Update-Path
+  }
+}
+Update-Path
+
+# ── 2. Font ──────────────────────────────────────────────────
+if (-not $SkipFont) {
+  Step 'JetBrainsMono Nerd Font'
+  $fontDir = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
+  if (Test-Path "$fontDir\JetBrainsMonoNerdFont-Regular.ttf") { Say 'already installed' }
+  else {
+    # download to whichever drive has room (the zip is ~120 MB)
+    $drive = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free -gt 300MB } |
+             Sort-Object Free -Descending | Select-Object -First 1
+    if (-not $drive) { throw 'Not enough free disk space to download the font (needs ~300 MB).' }
+    $tmp = if ($drive.Name -eq $env:SystemDrive.TrimEnd(':')) { Join-Path $env:TEMP 'nerdfont' } else { "$($drive.Root)nerdfont-tmp" }
+    New-Item -ItemType Directory -Force $tmp, $fontDir | Out-Null
+    curl.exe -fsSL -o "$tmp\font.zip" 'https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip'
+    if ($LASTEXITCODE -ne 0) { throw 'Font download failed.' }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead("$tmp\font.zip")
+    $want = 'Regular', 'Bold', 'Italic', 'BoldItalic' | ForEach-Object { "JetBrainsMonoNerdFont-$_.ttf" }
+    foreach ($e in ($zip.Entries | Where-Object { $want -contains $_.Name })) {
+      $dest = Join-Path $fontDir $e.Name
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
+      New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' `
+        -Name "$([IO.Path]::GetFileNameWithoutExtension($e.Name)) (TrueType)" -Value $dest -PropertyType String -Force | Out-Null
+    }
+    $zip.Dispose(); Remove-Item $tmp -Recurse -Force
+    Say 'installed'
+  }
+}
+
+# ── 3. Shells ────────────────────────────────────────────────
+Step 'Shell profiles'
+# Stubs only point at this repo, so `git pull` (dotup) updates everything.
+# If the repo folder is moved, the stubs print a hint instead of failing: run install.ps1 again from the new place.
+$dotFwd = $Dot -replace '\\', '/'
+$bashStub = @'
+# dotfiles-stub (written by install.ps1)
+export DOTFILES="__DOT__"
+if [ -f "$DOTFILES/bash/bashrc" ]; then
+  . "$DOTFILES/bash/bashrc"
+else
+  echo "dotfiles tidak ditemukan di $DOTFILES - folder dipindah? jalankan install.ps1 dari lokasi barunya"
+fi
+'@
+$psStub = @'
+# dotfiles-stub (written by install.ps1)
+$env:DOTFILES = '__DOT__'
+if (Test-Path "$env:DOTFILES\powershell\profile.ps1") {
+  . "$env:DOTFILES\powershell\profile.ps1"
+} else {
+  Write-Host "dotfiles tidak ditemukan di $env:DOTFILES - folder dipindah? jalankan install.ps1 dari lokasi barunya" -ForegroundColor Yellow
+}
+'@
+Backup "$HOME\.bashrc"
+Write-Text "$HOME\.bashrc" ($bashStub.Replace("`r`n", "`n").Replace('__DOT__', $dotFwd))
+Backup "$HOME\.bash_profile"
+Write-Text "$HOME\.bash_profile" "# dotfiles-stub`ntest -f ~/.bashrc && . ~/.bashrc`n"
+$docs = [Environment]::GetFolderPath('MyDocuments')
+foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\WindowsPowerShell\Microsoft.PowerShell_profile.ps1") {
+  Backup $p
+  Write-Text $p ($psStub.Replace("`r`n", "`n").Replace('__DOT__', $Dot))
+}
+Say 'bash + PowerShell 5/7 linked'
+
+# Windows PowerShell 5.1 refuses to load profiles under the default "Restricted" policy
+$pol = & powershell.exe -NoProfile -Command 'Get-ExecutionPolicy -Scope CurrentUser'
+if ("$pol".Trim() -in 'Undefined', 'Restricted') {
+  & powershell.exe -NoProfile -Command 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force' 2>$null
+  Say 'execution policy (current user): RemoteSigned'
+}
+
+# Environment for every shell and app
+[Environment]::SetEnvironmentVariable('DOTFILES', $Dot, 'User')
+[Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', "$Dot\starship\starship.toml", 'User')
+$env:DOTFILES = $Dot
+
+# cmd.exe via Clink: same prompt, aliases, greeting
+$clink = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat", "$env:LOCALAPPDATA\Programs\clink\clink.bat") |
+  Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($clink) {
+  & $clink autorun install -- --quiet | Out-Null
+  & $clink installscripts "$Dot\cmd" | Out-Null
+  Say 'cmd.exe linked (Clink)'
+} else { Warn 'Clink not found - cmd.exe keeps its default prompt' }
+
+# ── 4. Windows Terminal ──────────────────────────────────────
+if (-not $SkipTerminal) {
+  Step 'Windows Terminal (Catppuccin Mocha)'
+  $wt = $TerminalSettings
+  if (-not $wt) {
+    $pkg = 'Microsoft.WindowsTerminal_8wekyb3d8bbwe', 'Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe' |
+      ForEach-Object { "$env:LOCALAPPDATA\Packages\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($pkg) { $wt = "$pkg\LocalState\settings.json" }
+  }
+  if (-not $wt) { Warn 'Windows Terminal is not installed - skipped' }
+  else {
+    if (Test-Path $wt) {
+      Copy-Item $wt "$wt.bak-$Stamp"
+      $s = ((Get-Content $wt -Raw) -replace '(?m)^\s*//.*$', '') | ConvertFrom-Json
+    } else {
+      # Terminal never opened yet: start a fresh settings file, Terminal fills in the rest
+      $s = [pscustomobject]@{ '$schema' = 'https://aka.ms/terminal-profiles-schema' }
+    }
+    if (-not $s.profiles) { Set-Prop $s 'profiles' ([pscustomobject]@{}) }
+    if ($s.profiles -is [array]) { Set-Prop $s 'profiles' ([pscustomobject]@{ list = $s.profiles }) }
+    if (-not $s.profiles.defaults) { Set-Prop $s.profiles 'defaults' ([pscustomobject]@{}) }
+    if (-not $s.profiles.list) { Set-Prop $s.profiles 'list' @() }
+
+    $cfg = Get-Content "$Dot\terminal\settings.json" -Raw | ConvertFrom-Json
+    Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -ne $cfg.scheme.name }) + $cfg.scheme)
+    Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -ne $cfg.theme.name })  + $cfg.theme)
+    foreach ($p in $cfg.global.PSObject.Properties) { Set-Prop $s $p.Name $p.Value }
+    foreach ($p in $cfg.profileDefaults.PSObject.Properties) { Set-Prop $s.profiles.defaults $p.Name $p.Value }
+
+    # per-profile overrides would beat the defaults above
+    foreach ($p in $s.profiles.list) {
+      foreach ($k in 'colorScheme', 'font', 'opacity', 'useAcrylic', 'padding') { $p.PSObject.Properties.Remove($k) }
+    }
+    function Set-Profile($guid, $props) {
+      $p = $s.profiles.list | Where-Object { $_.guid -eq $guid } | Select-Object -First 1
+      if (-not $p) { $p = [pscustomobject]@{ guid = $guid }; Set-Prop $s.profiles 'list' (@($s.profiles.list) + $p) }
+      foreach ($k in $props.Keys) { Set-Prop $p $k $props[$k] }
+    }
+
+    # no startup banners
+    Set-Profile '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}' @{ name = 'Command Prompt'; commandline = '%SystemRoot%\System32\cmd.exe /k rem' }   # "/k <cmd>" skips the banner
+    Set-Profile '{61c54bbd-c2c6-5271-96e7-009a87ff44bf}' @{ name = 'Windows PowerShell'; commandline = '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo' }
+    Set-Profile '{574e775e-4f2a-5b96-ac1e-a2962a402336}' @{ source = 'Windows.Terminal.PowershellCore'; commandline = 'pwsh.exe -NoLogo' }
+
+    # our own Git Bash profile (doesn't depend on Git installer options) -> default
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if ($git) {
+      $gitRoot = Split-Path (Split-Path $git.Source)
+      $bash = Join-Path $gitRoot 'bin\bash.exe'
+      $icon = 'ucrt64', 'mingw64' | ForEach-Object { Join-Path $gitRoot "$_\share\git\git-for-windows.ico" } |
+              Where-Object { Test-Path $_ } | Select-Object -First 1
+      $bashGuid = '{6f1d3c5e-0b7a-4c39-9d8e-7a2b1f4c9e01}'
+      $props = @{ name = 'bash'; commandline = "`"$($bash -replace '\\','/')`" -i -l"; startingDirectory = '%USERPROFILE%'; hidden = $false }
+      if ($icon) { $props.icon = $icon -replace '\\', '/' }
+      Set-Profile $bashGuid $props
+      Set-Profile '{2ece5bfe-50ed-5f3a-ab87-5cd4baafed2b}' @{ source = 'Git'; hidden = $true }   # Git's own duplicate
+      Set-Prop $s 'defaultProfile' $bashGuid
+      Say 'default profile: bash'
+    }
+
+    New-Item -ItemType Directory -Force (Split-Path $wt) | Out-Null
+    [IO.File]::WriteAllText($wt, ($s | ConvertTo-Json -Depth 32), $Utf8)
+    Say 'theme, font and profiles applied'
+  }
+}
+
+Write-Host "`nDone! Close and reopen Windows Terminal." -ForegroundColor Green

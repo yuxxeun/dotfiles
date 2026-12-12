@@ -1,0 +1,11 @@
+# winget-id                 command (skip install if already on PATH)
+Git.Git                     git
+Microsoft.WindowsTerminal   wt
+Microsoft.PowerShell        pwsh
+Starship.Starship           starship
+Fastfetch-cli.Fastfetch     fastfetch
+eza-community.eza           eza
+sharkdp.bat                 bat
+junegunn.fzf                fzf
+ajeetdsouza.zoxide          zoxide
+chrisant996.Clink           clink

@@ -1,0 +1,31 @@
+-- dotfiles · cmd.exe (loaded by Clink: `clink installscripts <dotfiles>\cmd`)
+-- Same prompt, aliases and greeting as bash / PowerShell.
+local dot = os.getenv("DOTFILES") or (os.getenv("USERPROFILE") .. "\\dotfiles")
+os.setenv("STARSHIP_CONFIG", dot .. "\\starship\\starship.toml")
+
+-- UTF-8 console so icons render
+os.execute("chcp 65001 >nul")
+
+-- Aliases (doskey macros)
+os.execute('doskey /macrofile="' .. dot .. '\\cmd\\aliases.doskey"')
+
+-- Greeting once per window
+local greeted = os.getenv("DOTFILES_GREETED")
+if not greeted or greeted == "" then
+  os.setenv("DOTFILES_GREETED", "1")
+  -- wipe cmd's "Microsoft Windows [Version...]" banner, however cmd was started
+  io.write("\27[2J\27[3J\27[H")
+  io.flush()
+  local logo = dot .. "\\fastfetch\\logo.local.txt"   -- your own photo, not in git
+  local f = io.open(logo, "r")
+  if f then f:close() else logo = dot .. "\\fastfetch\\logo.txt" end
+  os.execute('fastfetch -c "' .. dot .. '\\fastfetch\\config.jsonc" --logo "' .. logo .. '"')
+end
+
+-- Starship prompt
+local init = io.popen("starship init cmd")
+if init then
+  local code = init:read("*a")
+  init:close()
+  if code and #code > 0 then load(code)() end
+end

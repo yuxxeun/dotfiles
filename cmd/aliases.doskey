@@ -1,0 +1,10 @@
+ls=eza --icons --group-directories-first $*
+ll=eza -lh --icons --git --group-directories-first $*
+la=eza -lah --icons --git --group-directories-first $*
+tree=eza --tree --icons $*
+cat=bat --paging=never --style=plain $*
+clear=cls
+pwd=cd
+myip=curl -s https://ifconfig.me
+weather=curl -s "wttr.in/?0"
+dotup=git -C "%DOTFILES%" pull --ff-only

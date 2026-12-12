@@ -1,0 +1,45 @@
+# ── dotfiles · PowerShell ───────────────────────────────────
+# Dot-sourced from $PROFILE (a small stub written by install.ps1).
+if (-not $env:DOTFILES) { $env:DOTFILES = "$HOME\dotfiles" }
+$env:STARSHIP_CONFIG = "$env:DOTFILES\starship\starship.toml"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+function Test-Cmd($n) { [bool](Get-Command $n -ErrorAction SilentlyContinue) }
+
+if (Test-Cmd starship) { Invoke-Expression (& starship init powershell) }
+if (Test-Cmd zoxide)   { Invoke-Expression (& { (zoxide init powershell | Out-String) }) }
+
+if (Get-Module -ListAvailable PSReadLine) {
+  # prediction needs PSReadLine 2.1+ (Windows PowerShell 5.1 ships an older one): stay silent if missing
+  try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView -ErrorAction Stop } catch {}
+  try { Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction Stop } catch {}
+}
+
+if (Test-Cmd eza) {
+  Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
+  function ls   { eza --icons --group-directories-first @args }
+  function ll   { eza -lh --icons --git --group-directories-first @args }
+  function la   { eza -lah --icons --git --group-directories-first @args }
+  function tree { eza --tree --icons @args }
+}
+if (Test-Cmd fastfetch) {
+  function ff {
+    $logo = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo, not in git
+    if (-not (Test-Path $logo)) { $logo = "$env:DOTFILES\fastfetch\logo.txt" }
+    fastfetch.exe -c "$env:DOTFILES\fastfetch\config.jsonc" --logo $logo @args
+  }
+}
+Remove-Item Alias:curl -Force -ErrorAction SilentlyContinue   # real curl, not Invoke-WebRequest
+Remove-Item Alias:wget -Force -ErrorAction SilentlyContinue
+Set-Alias curl curl.exe
+function myip    { curl.exe -s https://ifconfig.me; "" }
+function weather { curl.exe -s "wttr.in/?0" }
+function dotup   { git -C $env:DOTFILES pull --ff-only; . $PROFILE }
+
+$local = "$HOME\.profile.local.ps1"
+if (Test-Path $local) { . $local }
+
+# Greeting once per window (same as bash / cmd)
+if (-not $env:DOTFILES_GREETED -and (Test-Cmd fastfetch)) {
+  $env:DOTFILES_GREETED = '1'
+  ff
+}

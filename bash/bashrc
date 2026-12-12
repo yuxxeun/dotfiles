@@ -1,0 +1,53 @@
+# ── dotfiles · Git Bash ──────────────────────────────────────
+# Loaded from ~/.bashrc (a small stub written by install.ps1).
+: "${DOTFILES:=$HOME/dotfiles}"
+export PATH="$PATH:$LOCALAPPDATA/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
+export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
+export BAT_THEME="ansi"
+export LANG=en_US.UTF-8
+
+has() { command -v "$1" >/dev/null 2>&1; }
+
+# UTF-8 console so native Windows tools (fastfetch, eza) draw Nerd Font icons
+chcp.com 65001 >/dev/null 2>&1
+
+# Prompt, smart cd, fuzzy finder (Ctrl+R history, Ctrl+T files)
+has starship && eval "$(starship init bash)"
+has zoxide   && eval "$(zoxide init bash)"
+has fzf      && eval "$(fzf --bash 2>/dev/null)"
+
+# Linux/mac-style aliases
+if has eza; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -lh --icons --git --group-directories-first'
+  alias la='eza -lah --icons --git --group-directories-first'
+  alias tree='eza --tree --icons'
+fi
+has bat  && alias cat='bat --paging=never --style=plain'
+has wget || alias wget='curl -LO --progress-bar'
+# logo.local.txt (your own photo, not in git) wins over the default logo
+_ff_logo() { [ -f "$DOTFILES/fastfetch/logo.local.txt" ] && echo "$DOTFILES/fastfetch/logo.local.txt" || echo "$DOTFILES/fastfetch/logo.txt"; }
+has fastfetch && alias fastfetch='command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$(_ff_logo)"'
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias cls='clear'
+alias open='start'
+alias myip='curl -s https://ifconfig.me; echo'
+alias weather='curl -s "wttr.in/?0"'
+alias reload='source ~/.bashrc'
+alias dotup='git -C "$DOTFILES" pull --ff-only && reload'
+
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend
+
+# Machine-specific extras (not in git)
+[ -f "$HOME/.bashrc.local" ] && . "$HOME/.bashrc.local"
+
+# Greeting once per window
+if [ -z "$DOTFILES_GREETED" ] && has fastfetch; then
+  export DOTFILES_GREETED=1
+  command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$(_ff_logo)"
+fi

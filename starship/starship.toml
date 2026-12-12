@@ -1,0 +1,155 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Minimal & crisp · Catppuccin Mocha
+# Nerd Font icons are written as \uXXXX escapes so they survive any editor.
+add_newline = true
+palette = "mocha"
+
+format = """
+[\u256d\u2500](overlay1) $directory$git_branch$git_status\
+$nodejs$bun$deno${custom.pnpm}${custom.yarn}\
+$python$rust$golang$php$java$kotlin$dart$dotnet$ruby$lua$c\
+$cmd_duration
+[\u2570\u2500](overlay1)$character"""
+
+[palettes.mocha]
+mauve = "#cba6f7"
+red = "#f38ba8"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+sky = "#89dceb"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+overlay1 = "#7f849c"
+crust = "#11111b"
+
+[directory]
+# \uf07c  ~/projects/app      (inside a git repo:  \uf1d3  repo/src)
+style = "bold blue"
+format = "[\uf07c  $path]($style)[$read_only]($read_only_style) "
+repo_root_style = "bold blue"
+before_repo_root_style = "blue"
+repo_root_format = "[\uf1d3  $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "\u2026/"
+home_symbol = "~"
+use_os_path_sep = false
+read_only = " \uf023"
+read_only_style = "red"
+
+[directory.substitutions]
+"Documents" = " Documents"
+"Downloads" = " Downloads"
+"Desktop" = " Desktop"
+"Pictures" = " Pictures"
+"Music" = " Music"
+"dotfiles" = " dotfiles"
+
+[git_branch]
+symbol = " "
+style = "mauve"
+format = "[on](overlay1) [$symbol$branch]($style) "
+
+[git_status]
+style = "peach"
+format = "([$all_status$ahead_behind]($style) )"
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[python]
+symbol = " "
+style = "yellow"
+format = "[via](overlay1) [$symbol($version)( \\($virtualenv\\))]($style) "
+
+[rust]
+symbol = " "
+style = "peach"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[golang]
+symbol = " "
+style = "sky"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[php]
+symbol = " "
+style = "lavender"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[java]
+symbol = " "
+style = "red"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+# Languages / runtimes appear only when the folder has their marker files
+# (package.json, bun.lock, deno.json, pyproject.toml, Cargo.toml, go.mod, composer.json/*.php, ...)
+[bun]
+symbol = " "
+style = "peach"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[deno]
+symbol = " "
+style = "green"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[kotlin]
+symbol = " "
+style = "mauve"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[dart]
+symbol = " "
+style = "sky"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[dotnet]
+symbol = " "
+style = "lavender"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[ruby]
+symbol = " "
+style = "red"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[lua]
+symbol = " "
+style = "blue"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+[c]
+symbol = " "
+style = "blue"
+format = "[via](overlay1) [$symbol($version)]($style) "
+
+# Package managers (only when their lockfile exists)
+[custom.pnpm]
+detect_files = ["pnpm-lock.yaml"]
+command = "pnpm --version"
+shell = ["cmd", "/C"]
+symbol = " "
+style = "yellow"
+format = "[$symbol($output)]($style) "
+
+[custom.yarn]
+detect_files = ["yarn.lock"]
+command = "yarn --version"
+shell = ["cmd", "/C"]
+symbol = " "
+style = "blue"
+format = "[$symbol($output)]($style) "
+
+[cmd_duration]
+min_time = 2000
+format = "[took $duration](overlay1)"
+
+[character]
+success_symbol = "[❯](bold mauve)"
+error_symbol = "[❯](bold red)"

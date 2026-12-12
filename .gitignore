@@ -1,0 +1,21 @@
+# ── Personal / machine-specific (never pushed) ─────────────
+# logo made from your own photo (photo2logo.py)
+fastfetch/logo.local.txt
+*.local
+*.local.*
+
+# ── Backups written by install.ps1 ─────────────────────────
+*.bak-*
+
+# ── Python (gen_logo.py / photo2logo.py) ───────────────────
+__pycache__/
+*.pyc
+.venv/
+
+# ── Editors / OS ───────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
