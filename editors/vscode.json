@@ -4,7 +4,7 @@
   "catppuccin.accentColor": "mauve",
 
   "editor.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrains Mono', Consolas, monospace",
-  "editor.fontSize": 15,
+  "editor.fontSize": 16,
   "editor.lineHeight": 1.7,
   "editor.fontLigatures": true,
   "editor.letterSpacing": 0.2,
@@ -40,7 +40,7 @@
   "workbench.tree.renderIndentGuides": "always",
 
   "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrainsMono NF', monospace",
-  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.fontSize": 15,
   "terminal.integrated.lineHeight": 1.2,
   "terminal.integrated.fontLigatures.enabled": true,
   "terminal.integrated.cursorStyle": "line",

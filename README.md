@@ -88,7 +88,7 @@ dot                      # daftar semua perintah
 
 - Tema **Catppuccin Mocha** + ikon Catppuccin (ekstensi dipasang otomatis)
 - Font **JetBrainsMono Nerd Font** di editor & terminal, jadi ikon prompt tidak kotak lagi
-- Editor ukuran 15, line height 1.7, ligature; terminal ukuran 14
+- Editor ukuran 16, line height 1.7, ligature; terminal ukuran 15
 - Indentasi 2 spasi (Python/PHP/Rust/Java 4, Go pakai tab), dengan deteksi otomatis per file
 - Kursor halus, bracket pair guide, sticky scroll, tanpa minimap
 
