@@ -1,0 +1,45 @@
+# Git Bash window (mintty) - Catppuccin Mocha, same look as Windows Terminal.
+# install.ps1 copies this to ~/.minttyrc (dotfiles-stub: edit the repo copy, not ~/.minttyrc)
+
+Font=JetBrainsMono Nerd Font
+FontHeight=14
+FontSmoothing=full
+BoldAsFont=no
+BoldAsColour=yes
+RowSpacing=8
+Padding=20
+Columns=110
+Rows=30
+CursorType=line
+CursorBlinks=yes
+Scrollbar=none
+Transparency=off
+Term=xterm-256color
+Locale=en_US
+Charset=UTF-8
+AllowSetSelection=yes
+CopyOnSelect=yes
+RightClickAction=paste
+
+# Catppuccin Mocha
+ForegroundColour=205,214,244
+BackgroundColour=30,30,46
+CursorColour=245,224,220
+HighlightBackgroundColour=88,91,112
+HighlightForegroundColour=205,214,244
+Black=69,71,90
+Red=243,139,168
+Green=166,227,161
+Yellow=249,226,175
+Blue=137,180,250
+Magenta=203,166,247
+Cyan=148,226,213
+White=186,194,222
+BoldBlack=88,91,112
+BoldRed=243,139,168
+BoldGreen=166,227,161
+BoldYellow=249,226,175
+BoldBlue=137,180,250
+BoldMagenta=203,166,247
+BoldCyan=148,226,213
+BoldWhite=166,173,200

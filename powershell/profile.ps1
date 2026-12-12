@@ -23,9 +23,10 @@ if (Test-Cmd eza) {
 }
 if (Test-Cmd fastfetch) {
   function ff {
-    $logo = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo, not in git
-    if (-not (Test-Path $logo)) { $logo = "$env:DOTFILES\fastfetch\logo.txt" }
-    fastfetch.exe -c "$env:DOTFILES\fastfetch\config.jsonc" --logo $logo @args
+    $cfg = "$env:DOTFILES\fastfetch\config.jsonc"
+    $local = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo (40x18), not in git
+    if (Test-Path $local) { fastfetch.exe -c $cfg --logo $local --logo-width 40 --logo-height 18 @args }
+    else { fastfetch.exe -c $cfg --logo "$env:DOTFILES\fastfetch\logo.txt" @args }
   }
 }
 Remove-Item Alias:curl -Force -ErrorAction SilentlyContinue   # real curl, not Invoke-WebRequest

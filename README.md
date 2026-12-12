@@ -56,6 +56,8 @@ Semua config otomatis menunjuk ke folder tempat repo berada.
 | Bash | `~/.bashrc` → memuat `bash/bashrc` dari repo |
 | PowerShell | Profil 5.1 & 7 → memuat `powershell/profile.ps1`; execution policy user diset `RemoteSigned` agar profil bisa jalan |
 | CMD | Clink + `cmd/dotfiles.lua` (prompt, alias, logo) |
+| Jendela Git Bash (mintty) | `~/.minttyrc` dari `mintty/minttyrc`: tema Catppuccin + Nerd Font |
+| Terminal default | Windows Terminal jadi terminal default Windows, jadi CMD/PowerShell dari Start ikut bertema |
 | Env | `DOTFILES` dan `STARSHIP_CONFIG` di environment user |
 | Windows Terminal | Tema Catppuccin Mocha, font, padding, tanpa banner, profil **bash** jadi default. Bisa juga untuk Terminal yang belum pernah dibuka |
 
@@ -76,6 +78,7 @@ dotfiles/
 ├─ powershell/profile.ps1   # PowerShell 5.1 & 7
 ├─ cmd/dotfiles.lua         # CMD lewat Clink
 ├─ cmd/aliases.doskey       # alias CMD
+├─ mintty/minttyrc          # jendela Git Bash (tema + font)
 ├─ starship/starship.toml   # prompt (kapsul path, git, bahasa)
 ├─ fastfetch/config.jsonc   # info sistem
 ├─ fastfetch/logo.txt       # logo synthwave (hasil gen_logo.py)

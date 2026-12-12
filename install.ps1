@@ -136,6 +136,11 @@ if ($clink) {
   Say 'cmd.exe linked (Clink)'
 } else { Warn 'Clink not found - cmd.exe keeps its default prompt' }
 
+# Git Bash's own window (mintty): same Catppuccin theme + Nerd Font
+Backup "$HOME\.minttyrc"
+Copy-Item "$Dot\mintty\minttyrc" "$HOME\.minttyrc" -Force
+Say 'Git Bash window (mintty) themed'
+
 # ── 4. Windows Terminal ──────────────────────────────────────
 if (-not $SkipTerminal) {
   Step 'Windows Terminal (Catppuccin Mocha)'
@@ -199,6 +204,14 @@ if (-not $SkipTerminal) {
     New-Item -ItemType Directory -Force (Split-Path $wt) | Out-Null
     [IO.File]::WriteAllText($wt, ($s | ConvertTo-Json -Depth 32), $Utf8)
     Say 'theme, font and profiles applied'
+
+    # Make Windows Terminal the default terminal app, so cmd/PowerShell opened from
+    # Start, Win+R or Explorer also get the theme (Windows 11 / Terminal 1.15+).
+    $startup = 'HKCU:\Console\%%Startup'
+    New-Item -Path $startup -Force | Out-Null
+    Set-ItemProperty $startup DelegationConsole  '{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}'
+    Set-ItemProperty $startup DelegationTerminal '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}'
+    Say 'Windows Terminal set as default terminal'
   }
 }
 

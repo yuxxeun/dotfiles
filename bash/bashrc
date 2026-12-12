@@ -26,8 +26,14 @@ fi
 has bat  && alias cat='bat --paging=never --style=plain'
 has wget || alias wget='curl -LO --progress-bar'
 # logo.local.txt (your own photo, not in git) wins over the default logo
-_ff_logo() { [ -f "$DOTFILES/fastfetch/logo.local.txt" ] && echo "$DOTFILES/fastfetch/logo.local.txt" || echo "$DOTFILES/fastfetch/logo.txt"; }
-has fastfetch && alias fastfetch='command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$(_ff_logo)"'
+_ff() {
+  if [ -f "$DOTFILES/fastfetch/logo.local.txt" ]; then   # photo logo is 40x18
+    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.local.txt" --logo-width 40 --logo-height 18 "$@"
+  else
+    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.txt" "$@"
+  fi
+}
+has fastfetch && alias fastfetch='_ff'
 alias grep='grep --color=auto'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -49,5 +55,5 @@ shopt -s histappend
 # Greeting once per window
 if [ -z "$DOTFILES_GREETED" ] && has fastfetch; then
   export DOTFILES_GREETED=1
-  command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$(_ff_logo)"
+  _ff
 fi
