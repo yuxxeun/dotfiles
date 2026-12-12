@@ -3,6 +3,10 @@ $dot = Split-Path $PSScriptRoot
 $cfg = "$dot\fastfetch\config.jsonc"
 $local = "$dot\fastfetch\logo.local.txt"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
+# winget puts fastfetch in WinGet\Links; a shell opened before install (or a broken PATH) may lack it
+if (-not (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
+  $env:Path += ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+}
 if (Test-Path $local) {
   $w, $h = 28, 13
   $size = "$dot\fastfetch\logo.local.size"

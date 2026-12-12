@@ -37,12 +37,12 @@ deps:
 
 # photo -> pixel-art logo. Extra options: --zoom 1.3 --x 0.7 --y 0.4 --cols 28 --rows 13 --tones 6 --round
 logo image *args:
-    Set-Location '{{invocation_directory()}}'; python '{{ff}}\photo2logo.py' '{{image}}' {{args}}
+    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' {{args}}
     & '{{dot}}\scripts\show.ps1'
 
 # same, but keep the photo's colours
 logo-color image *args:
-    Set-Location '{{invocation_directory()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --colors 12 {{args}}
+    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --colors 12 {{args}}
     & '{{dot}}\scripts\show.ps1'
 
 # back to the default synthwave logo

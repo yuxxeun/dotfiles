@@ -1,7 +1,7 @@
 # ── dotfiles · Git Bash ──────────────────────────────────────
 # Loaded from ~/.bashrc (a small stub written by install.ps1).
 : "${DOTFILES:=$HOME/dotfiles}"
-export PATH="$PATH:$LOCALAPPDATA/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
+export PATH="$PATH:$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
 export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
