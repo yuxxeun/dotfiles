@@ -96,6 +96,8 @@ if (-not $SkipFont) {
 
 # ── 3. Shells ────────────────────────────────────────────────
 Step 'Shell profiles'
+# Shells cache `starship/zoxide/fzf init` output for a fast start; start fresh after (re)installing
+Remove-Item "$env:LOCALAPPDATA\dotfiles\cache" -Recurse -Force -ErrorAction SilentlyContinue
 # Stubs only point at this repo, so `git pull` (dotup) updates everything.
 # If the repo folder is moved, the stubs print a hint instead of failing: run install.ps1 again from the new place.
 $dotFwd = $Dot -replace '\\', '/'

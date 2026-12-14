@@ -36,10 +36,20 @@ if not greeted or greeted == "" or fresh_window() then
   os.execute('fastfetch -c "' .. dot .. '\\fastfetch\\config.jsonc" --logo "' .. logo .. '"' .. size)
 end
 
--- Starship prompt
-local init = io.popen("starship init cmd")
-if init then
-  local code = init:read("*a")
-  init:close()
-  if code and #code > 0 then load(code)() end
+-- Starship prompt. `starship init cmd` is a process (~300 ms), so its output is cached;
+-- install.ps1 (dot update / dot apply) clears the cache, e.g. after a starship update.
+local cache = (os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\cache\\starship.lua"
+local f = io.open(cache, "r")
+local code = f and f:read("*a")
+if f then f:close() end
+if not code or #code == 0 then
+  local init = io.popen("starship init cmd")
+  code = init and init:read("*a")
+  if init then init:close() end
+  if code and #code > 0 then
+    os.execute('mkdir "' .. cache:match("^(.*)\\") .. '" 2>nul')
+    local w = io.open(cache, "w")
+    if w then w:write(code); w:close() end
+  end
 end
+if code and #code > 0 then load(code)() end

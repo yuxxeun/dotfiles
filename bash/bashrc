@@ -1,7 +1,9 @@
 # ── dotfiles · Git Bash ──────────────────────────────────────
 # Loaded from ~/.bashrc (a small stub written by install.ps1).
 : "${DOTFILES:=$HOME/dotfiles}"
-export PATH="$PATH:$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
+# C:\Users\x\AppData\Local -> /c/Users/x/AppData/Local in pure bash (cygpath costs a process, ~150 ms)
+_drv="${LOCALAPPDATA:0:1}"; _lad="${LOCALAPPDATA:2}"; _lad="/${_drv,,}${_lad//\\//}"; unset _drv
+export PATH="$PATH:$_lad/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
 export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
@@ -9,12 +11,39 @@ export LANG=en_US.UTF-8
 has() { command -v "$1" >/dev/null 2>&1; }
 
 # UTF-8 console so native Windows tools (fastfetch, eza) draw Nerd Font icons
-chcp.com 65001 >/dev/null 2>&1
+# (in the background: it costs ~150 ms and nothing below needs it yet)
+( chcp.com 65001 >/dev/null 2>&1 & )
 
-# Prompt, smart cd, fuzzy finder (Ctrl+R history, Ctrl+T files)
-has starship && eval "$(starship init bash)"
-has zoxide   && eval "$(zoxide init bash)"
-has fzf      && eval "$(fzf --bash 2>/dev/null)"
+# Prompt, smart cd, fuzzy finder (Ctrl+R history, Ctrl+T files).
+# Each `tool init` is a process (~150-350 ms on Windows), so the scripts are cached
+# and only regenerated when the tool's exe is newer than the cache.
+_cache="$_lad/dotfiles/cache"
+_init() {   # _init <name> <cmd...>
+  local f="$_cache/$1.bash" bin
+  bin=$(type -P "$2") || return
+  if [ ! -s "$f" ] || [ "$bin" -nt "$f" ]; then
+    mkdir -p "$_cache"
+    "${@:2}" > "$f" 2>/dev/null
+    case $1 in
+      starship)
+        # `starship time` stamps every command start (one more process per Enter): use bash's own clock.
+        # PS2 runs starship once more at every start: store its output instead.
+        local now='$(( ${EPOCHREALTIME/[.,]/} / 1000 ))' cont
+        cont=$(STARSHIP_SHELL=bash "$bin" prompt --continuation)
+        sed -i -e "s|\$('[^']*starship[^']*' time)|$now|g" \
+               -e "s|^\( *\)'[^']*starship[^']*' time\$|\1echo $now|" \
+               -e '/prompt --continuation/d' "$f"
+        printf 'PS2=%q\n' "$cont" >> "$f" ;;
+      fzf)
+        # keep Ctrl+R / Ctrl+T; the ** completion part scans every completion at start (~250 ms)
+        sed -i '/^### completion.bash ###/,/^### end: completion.bash ###/d' "$f" ;;
+    esac
+  fi
+  . "$f"
+}
+_init starship starship init bash --print-full-init
+_init zoxide   zoxide init bash
+_init fzf      fzf --bash
 
 # Linux/mac-style aliases
 if has eza; then

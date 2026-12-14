@@ -92,9 +92,19 @@ The result is written to `fastfetch/logo.local.txt`, which is git-ignored, so pe
 
 ### Prompt
 
-Language versions appear only in projects that contain a matching file:
+Language icons appear only in projects that contain a matching file:
 Node, Bun, Deno, pnpm, Yarn, Python, Rust, Go, PHP, Java, Kotlin, Dart, .NET, Ruby, Lua and C.
 Edit the `format` line in [`starship/starship.toml`](starship/starship.toml) to change the list.
+
+Versions are left out on purpose: showing one runs e.g. `node --version` on every prompt, which takes
+0.1–2 s on Windows. To bring one back, add `($version)` after `$symbol` in that module's `format`.
+
+### Speed
+
+The shells cache the output of `starship init`, `zoxide init` and `fzf --bash` in
+`%LOCALAPPDATA%\dotfiles\cache`. A cache is rebuilt when the tool's exe is newer than it, and
+`dot update` / `dot apply` clear it. In bash, fzf's `**` completion is skipped (it slowed every start);
+`Ctrl+R` and `Ctrl+T` still work. PowerShell uses inline history suggestions, which keep typing smooth.
 
 ### Machine-specific settings
 

@@ -60,91 +60,89 @@ format = "([$all_status$ahead_behind]($style) )"
 [nodejs]
 symbol = " "
 style = "green"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [python]
 symbol = " "
 style = "yellow"
-format = "[via](overlay1) [$symbol($version)( \\($virtualenv\\))]($style) "
+format = "[via](overlay1) [$symbol( \\($virtualenv\\))]($style) "
 
 [rust]
 symbol = " "
 style = "peach"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [golang]
 symbol = " "
 style = "sky"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [php]
 symbol = " "
 style = "lavender"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [java]
 symbol = " "
 style = "red"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
-# Languages / runtimes appear only when the folder has their marker files
+# Languages / runtimes appear only when the folder has their marker files.
+# Icons only, no version: showing a version runs e.g. `node --version` on every prompt,
+# which takes 0.1-2 s on Windows and makes the terminal feel laggy.
 # (package.json, bun.lock, deno.json, pyproject.toml, Cargo.toml, go.mod, composer.json/*.php, ...)
 [bun]
 symbol = " "
 style = "peach"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [deno]
 symbol = " "
 style = "green"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [kotlin]
 symbol = " "
 style = "mauve"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [dart]
 symbol = " "
 style = "sky"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [dotnet]
 symbol = " "
 style = "lavender"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [ruby]
 symbol = " "
 style = "red"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [lua]
 symbol = " "
 style = "blue"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
 [c]
 symbol = " "
 style = "blue"
-format = "[via](overlay1) [$symbol($version)]($style) "
+format = "[via](overlay1) [$symbol]($style) "
 
-# Package managers (only when their lockfile exists)
+# Package managers (only when their lockfile exists). No version: `pnpm --version` costs ~0.5 s per prompt.
 [custom.pnpm]
 detect_files = ["pnpm-lock.yaml"]
-command = "pnpm --version"
-shell = ["cmd", "/C"]
 symbol = " "
 style = "yellow"
-format = "[$symbol($output)]($style) "
+format = "[$symbol]($style) "
 
 [custom.yarn]
 detect_files = ["yarn.lock"]
-command = "yarn --version"
-shell = ["cmd", "/C"]
 symbol = " "
 style = "blue"
-format = "[$symbol($output)]($style) "
+format = "[$symbol]($style) "
 
 [cmd_duration]
 min_time = 2000

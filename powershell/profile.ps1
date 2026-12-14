@@ -3,14 +3,42 @@
 if (-not $env:DOTFILES) { $env:DOTFILES = "$HOME\dotfiles" }
 $env:STARSHIP_CONFIG = "$env:DOTFILES\starship\starship.toml"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-function Test-Cmd($n) { [bool](Get-Command $n -ErrorAction SilentlyContinue) }
+# Find the tools used below with plain file checks on PATH (Get-Command costs ~200 ms on first use)
+$script:apps = @{}
+foreach ($dir in $env:Path -split ';') {
+  if (-not $dir) { continue }
+  foreach ($n in 'starship', 'zoxide', 'eza', 'fastfetch') {
+    if (-not $apps[$n] -and [IO.File]::Exists("$dir\$n.exe")) { $apps[$n] = "$dir\$n.exe" }
+  }
+}
+function Test-Cmd($n) { [bool]$apps[$n] }
 
-if (Test-Cmd starship) { Invoke-Expression (& starship init powershell) }
-if (Test-Cmd zoxide)   { Invoke-Expression (& { (zoxide init powershell | Out-String) }) }
+# `starship init` / `zoxide init` are slow (starship ~1 s), so their scripts are cached
+# and only regenerated when the tool's exe is newer than the cache.
+$cacheDir = "$env:LOCALAPPDATA\dotfiles\cache"
+function Get-InitScript($name, [scriptblock]$generate) {
+  $file = "$cacheDir\$name.ps1"
+  if (-not (Test-Path $file) -or (Get-Item $apps[$name]).LastWriteTime -gt (Get-Item $file).LastWriteTime) {
+    New-Item -ItemType Directory -Force $cacheDir | Out-Null
+    [IO.File]::WriteAllText($file, (& $generate | Out-String), [Text.UTF8Encoding]::new($true))
+  }
+  $file
+}
+if (Test-Cmd starship) {
+  . (Get-InitScript starship {
+    # the init runs starship once more at every start for the continuation prompt: store its output instead
+    $env:STARSHIP_SHELL = 'pwsh'
+    $cont = (& $apps.starship prompt --continuation | Out-String).TrimEnd("`r", "`n") -replace "'", "''"
+    (& $apps.starship init powershell --print-full-init | Out-String) -replace
+      '(?s)Set-PSReadLineOption -ContinuationPrompt \(\s*Invoke-Native.*?\)\s*\)', "Set-PSReadLineOption -ContinuationPrompt '$cont'"
+  })
+}
+if (Test-Cmd zoxide)   { . (Get-InitScript zoxide   { & $apps.zoxide init powershell }) }
 
-if (Get-Module -ListAvailable PSReadLine) {
-  # prediction needs PSReadLine 2.1+ (Windows PowerShell 5.1 ships an older one): stay silent if missing
-  try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView -ErrorAction Stop } catch {}
+if (Get-Module PSReadLine) {
+  # Inline prediction: ListView searches and redraws a whole list on every key, which makes typing lag.
+  # Needs PSReadLine 2.1+ (Windows PowerShell 5.1 ships an older one): stay silent if missing.
+  try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView -ErrorAction Stop } catch {}
   try { Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction Stop } catch {}
 }
 
