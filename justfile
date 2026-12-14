@@ -65,6 +65,14 @@ font-size size:
     & '{{dot}}\scripts\font-size.ps1' {{size}}
     & '{{dot}}\install.ps1' -SkipPackages -SkipFont
 
+# install the font for all users, so terminals run as Administrator show icons (asks for admin)
+font-admin:
+    Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "{{dot}}\scripts\font-system.ps1" -Source "{{env_var('LOCALAPPDATA')}}\Microsoft\Windows\Fonts"'
+
+# Catppuccin + Nerd Font for the classic console window (admin shortcuts, old apps)
+console:
+    & '{{dot}}\scripts\console.ps1'
+
 # Catppuccin + Nerd Font for VS Code (theme, icons, font, indent) and Hyper
 editors:
     & '{{dot}}\scripts\editors.ps1'

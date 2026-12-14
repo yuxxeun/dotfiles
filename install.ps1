@@ -79,6 +79,16 @@ if (-not $SkipFont) {
     $zip.Dispose(); Remove-Item $tmp -Recurse -Force
     Say 'installed'
   }
+  # Also for all users: programs run as Administrator cannot see per-user fonts,
+  # so an elevated terminal would show boxes instead of icons. Asks for admin once (UAC).
+  if (-not (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf")) {
+    try {
+      Start-Process powershell.exe -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList `
+        "-NoProfile -ExecutionPolicy Bypass -File `"$Dot\scripts\font-system.ps1`" -Source `"$fontDir`""
+    } catch {}
+    if (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf") { Say 'installed for all users (works as Administrator too)' }
+    else { Warn 'not installed for all users (admin prompt declined): icons may be boxes in admin terminals. Run: dot font-admin' }
+  }
 }
 
 # ── 3. Shells ────────────────────────────────────────────────
@@ -140,6 +150,9 @@ if ($clink) {
 Backup "$HOME\.minttyrc"
 Copy-Item "$Dot\mintty\minttyrc" "$HOME\.minttyrc" -Force
 Say 'Git Bash window (mintty) themed'
+
+# Classic console window (conhost): used by admin shortcuts and apps that open their own console
+& "$Dot\scripts\console.ps1"
 
 # VS Code (+ forks) and Hyper: Catppuccin theme/icons, Nerd Font, indentation
 & "$Dot\scripts\editors.ps1"

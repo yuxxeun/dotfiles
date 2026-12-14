@@ -19,6 +19,8 @@ Get-Content "$dot\packages.txt" | Where-Object { $_.Trim() -and -not $_.Trim().S
 
 Write-Host "`nFont"
 Check (Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\JetBrainsMonoNerdFont-Regular.ttf") 'JetBrainsMono Nerd Font' 'just install'
+Check (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf") 'font for all users (icons as Administrator)' 'dot font-admin'
+Check ((Get-ItemProperty 'HKCU:\Console').FaceName -eq 'JetBrainsMono NF') 'classic console (conhost) theme' 'dot console'
 
 Write-Host "`nLinks to this folder"
 Check ([Environment]::GetEnvironmentVariable('DOTFILES', 'User') -eq $dot) 'env DOTFILES' 'just apply'

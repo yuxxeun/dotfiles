@@ -40,8 +40,12 @@ Flags: `-SkipPackages`, `-SkipFont`, `-SkipTerminal`.
 | Shells | bash, PowerShell 5.1 / 7 and CMD (via Clink) share the prompt, aliases and greeting |
 | Windows Terminal | Catppuccin Mocha scheme and tab theme, bash as default profile, set as the default terminal app, no startup banners |
 | Git Bash window | mintty with the same colours and font |
+| Classic console | conhost colours and font, for windows opened outside Windows Terminal (e.g. some "Run as administrator" shortcuts) |
 | VS Code | Catppuccin theme and icons, Nerd Font in editor and terminal, indentation defaults; also Cursor, Windsurf and VSCodium if installed |
 | Hyper | Nerd Font, colours from `@catppuccin/hyper` |
+
+The font is also installed for all users (one admin prompt), because programs running as Administrator
+cannot see per-user fonts.
 
 Existing files are backed up as `*.bak-<timestamp>` before being replaced.
 Your own VS Code settings are kept; only the keys in [`editors/vscode.json`](editors/vscode.json) are overwritten.
@@ -58,6 +62,8 @@ Day-to-day tasks live in the [`justfile`](justfile). Run them from any directory
 | `dot doctor` | check that everything is installed and linked |
 | `dot edit <name>` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `mintty`, `vscode`, `hyper`, `packages` |
 | `dot font-size 15` | font size for Windows Terminal and Git Bash |
+| `dot font-admin` | install the font for all users (icons in admin terminals) |
+| `dot console` | re-apply the classic console theme |
 | `dot editors` | re-apply the VS Code / Hyper settings |
 | `dot add-app <winget-id> <command>` | install an app and add it to `packages.txt` |
 | `dot logo <image>` | use a photo as the greeting logo |
