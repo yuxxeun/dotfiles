@@ -85,6 +85,9 @@ alias reload='source ~/.bashrc'
 alias dot='just --justfile "$DOTFILES/justfile" --working-directory "$DOTFILES"'   # dotfiles tasks from anywhere
 alias dotup='git -C "$DOTFILES" pull --ff-only && reload'
 
+# Type a folder to go there: `~` jumps home, `~/projects` or `..` work too
+shopt -s autocd
+
 HISTSIZE=10000
 HISTFILESIZE=20000
 HISTCONTROL=ignoreboth:erasedups

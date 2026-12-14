@@ -74,6 +74,7 @@ Remove-Item Alias:wget -Force -ErrorAction SilentlyContinue
 Set-Alias curl curl.exe
 function myip    { curl.exe -s https://ifconfig.me; "" }
 function weather { curl.exe -s "wttr.in/?0" }
+function ~       { Set-Location $HOME }   # type ~ to jump home (same in bash and cmd)
 function dotup   { git -C $env:DOTFILES pull --ff-only; . $PROFILE }
 function dot     { just --justfile "$env:DOTFILES\justfile" --working-directory $env:DOTFILES @args }   # dotfiles tasks from anywhere
 

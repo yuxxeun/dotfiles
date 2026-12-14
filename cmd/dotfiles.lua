@@ -9,6 +9,20 @@ os.execute("chcp 65001 >nul")
 -- Aliases (doskey macros)
 os.execute('doskey /macrofile="' .. dot .. '\\cmd\\aliases.doskey"')
 
+-- `~`, `cd ~` and `cd ~/projects` like bash and PowerShell: cmd doesn't know ~, so rewrite the line
+-- to `cd /d "%USERPROFILE%\projects"` before it runs (/d also switches drive, e.g. from D:).
+function dotfiles_cd_home(line)
+  local lead, path = line:match("^(%s*)[cC][dD]%s+~([^&|<>]*)$")
+  if not lead then lead, path = line:match("^(%s*)~([^&|<>%s]*)%s*$") end
+  if not lead then return nil end
+  path = path:gsub("%s+$", ""):gsub("/", "\\")
+  if path ~= "" and path:sub(1, 1) ~= "\\" then return nil end   -- ~user isn't a thing on Windows
+  return lead .. 'cd /d "%USERPROFILE%' .. path .. '"'
+end
+if clink and clink.onfilterinput then
+  clink.onfilterinput(function(line) return dotfiles_cd_home(line) end)
+end
+
 -- Greeting once per window. DOTFILES_GREETED is inherited, so a window opened with
 -- `start` would skip it: also greet when cmd's banner sits on the first line,
 -- which only happens in a brand-new window (a nested `cmd` prints it lower down).
