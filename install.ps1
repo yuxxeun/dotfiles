@@ -57,7 +57,9 @@ Update-Path
 if (-not $SkipFont) {
   Step 'JetBrainsMono Nerd Font'
   $fontDir = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
-  if (Test-Path "$fontDir\JetBrainsMonoNerdFont-Regular.ttf") { Say 'already installed' }
+  # NerdFont: Windows Terminal, mintty, editors. NerdFontMono: the classic console, which only takes
+  # fonts flagged fixed-pitch (the plain Nerd Font isn't, its icons are wider than letters).
+  if ((Test-Path "$fontDir\JetBrainsMonoNerdFont-Regular.ttf") -and (Test-Path "$fontDir\JetBrainsMonoNerdFontMono-Regular.ttf")) { Say 'already installed' }
   else {
     # download to whichever drive has room (the zip is ~120 MB)
     $drive = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free -gt 300MB } |
@@ -69,9 +71,10 @@ if (-not $SkipFont) {
     if ($LASTEXITCODE -ne 0) { throw 'Font download failed.' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead("$tmp\font.zip")
-    $want = 'Regular', 'Bold', 'Italic', 'BoldItalic' | ForEach-Object { "JetBrainsMonoNerdFont-$_.ttf" }
+    $want = foreach ($v in 'NerdFont', 'NerdFontMono') { 'Regular', 'Bold', 'Italic', 'BoldItalic' | ForEach-Object { "JetBrainsMono$v-$_.ttf" } }
     foreach ($e in ($zip.Entries | Where-Object { $want -contains $_.Name })) {
       $dest = Join-Path $fontDir $e.Name
+      if (Test-Path $dest) { continue }   # already there (and locked while Windows uses it)
       [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
       New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' `
         -Name "$([IO.Path]::GetFileNameWithoutExtension($e.Name)) (TrueType)" -Value $dest -PropertyType String -Force | Out-Null
@@ -81,12 +84,12 @@ if (-not $SkipFont) {
   }
   # Also for all users: programs run as Administrator cannot see per-user fonts,
   # so an elevated terminal would show boxes instead of icons. Asks for admin once (UAC).
-  if (-not (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf")) {
+  if (-not (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf") -or -not (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFontMono-Regular.ttf")) {
     try {
       Start-Process powershell.exe -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList `
         "-NoProfile -ExecutionPolicy Bypass -File `"$Dot\scripts\font-system.ps1`" -Source `"$fontDir`""
     } catch {}
-    if (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf") { Say 'installed for all users (works as Administrator too)' }
+    if (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFontMono-Regular.ttf") { Say 'installed for all users (works as Administrator too)' }
     else { Warn 'not installed for all users (admin prompt declined): icons may be boxes in admin terminals. Run: dot font-admin' }
   }
 }

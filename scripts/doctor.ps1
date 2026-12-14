@@ -19,8 +19,8 @@ Get-Content "$dot\packages.txt" | Where-Object { $_.Trim() -and -not $_.Trim().S
 
 Write-Host "`nFont"
 Check (Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\JetBrainsMonoNerdFont-Regular.ttf") 'JetBrainsMono Nerd Font' 'just install'
-Check (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFont-Regular.ttf") 'font for all users (icons as Administrator)' 'dot font-admin'
-Check ((Get-ItemProperty 'HKCU:\Console').FaceName -eq 'JetBrainsMono NF') 'classic console (conhost) theme' 'dot console'
+Check (Test-Path "$env:WINDIR\Fonts\JetBrainsMonoNerdFontMono-Regular.ttf") 'font for all users (icons as Administrator)' 'dot font-admin'
+Check ((Get-ItemProperty 'HKCU:\Console').FaceName -eq 'JetBrainsMono NFM') 'classic console (conhost) theme' 'dot console'
 
 Write-Host "`nLinks to this folder"
 Check ([Environment]::GetEnvironmentVariable('DOTFILES', 'User') -eq $dot) 'env DOTFILES' 'just apply'
@@ -49,7 +49,7 @@ if (Test-Path $hy) { Check (Select-String -Path $hy -SimpleMatch 'JetBrainsMono 
 
 Write-Host "`nLogo"
 if (Test-Path "$dot\fastfetch\logo.local.txt") { Write-Host "  [ok] photo logo (logo.local.txt)" -ForegroundColor Green }
-else { Write-Host "  [ok] synthwave logo (change with: just logo <photo>)" -ForegroundColor Green }
+else { Write-Host "  [ok] default logo (photo: dot logo <photo>, style: dot logo-style)" -ForegroundColor Green }
 python -c "import PIL" 2>$null
 Check ($LASTEXITCODE -eq 0) 'Python + Pillow (for just logo)' 'just deps'
 

@@ -9,7 +9,7 @@ function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 $hex = '#1E1E2E', '#89B4FA', '#A6E3A1', '#94E2D5', '#F38BA8', '#CBA6F7', '#F9E2AF', '#CDD6F4',
        '#585B70', '#89B4FA', '#A6E3A1', '#94E2D5', '#F38BA8', '#CBA6F7', '#F9E2AF', '#A6ADC8'
 $values = @{
-  FaceName     = 'JetBrainsMono NF'          # GDI family name of JetBrainsMono Nerd Font
+  FaceName     = 'JetBrainsMono NFM'         # Nerd Font Mono: conhost only accepts fixed-pitch fonts
   FontFamily   = 54                          # TrueType, fixed pitch
   FontWeight   = 400
   FontSize     = $FontSize -shl 16
