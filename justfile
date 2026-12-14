@@ -61,8 +61,8 @@ show:
 
 # ── Look & feel ───────────────────────────────────────────────
 
-# font size for Windows Terminal + Git Bash window, e.g.  just font-size 15
-font-size size:
+# font size on this machine, in points: auto (fits the screen) or e.g. 15. Terminal, Git Bash, Hyper, console
+font-size size="auto":
     & '{{dot}}\scripts\font-size.ps1' {{size}}
     & '{{dot}}\install.ps1' -SkipPackages -SkipFont
 

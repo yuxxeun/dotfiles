@@ -1,4 +1,5 @@
 -- dotfiles · cmd.exe (loaded by Clink: `clink installscripts <dotfiles>\shell`)
+-- (Not named clink.lua: Clink skips a script with that name.)
 -- Same prompt, aliases and greeting as bash / PowerShell.
 local dot = os.getenv("DOTFILES") or (os.getenv("USERPROFILE") .. "\\dotfiles")
 os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml")

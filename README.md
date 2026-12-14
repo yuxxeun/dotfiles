@@ -50,7 +50,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot apply` | apply your edits (or after moving the folder) |
 | `dot doctor` | check that everything is in place |
 | `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, ... |
-| `dot font-size 15` | change the font size |
+| `dot font-size 15` | font size on this machine (`auto` fits the screen, the default) |
 | `dot logo <image>` | turn a photo into the greeting logo |
 | `dot logo-reset` | back to the default logo |
 | `dot stack node bun` | install language stacks (`dot stack` lists them) |
@@ -99,7 +99,7 @@ Photo logos stay on your machine (`fastfetch/logo.local.txt` is git-ignored).
 ## Layout
 
 ```text
-shell/      bashrc, profile.ps1 (PowerShell), clink.lua + aliases.doskey (cmd)
+shell/      bashrc, profile.ps1 (PowerShell), cmd.lua + aliases.doskey (cmd)
 config/     starship, Windows Terminal, mintty, VS Code, Hyper, git
 packages/   core.txt (always), stacks.txt (optional)
 fastfetch/  greeting config, logo and logo tools

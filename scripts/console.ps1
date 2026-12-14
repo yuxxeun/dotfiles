@@ -1,7 +1,8 @@
 # Catppuccin Mocha + Nerd Font for the classic console window (conhost).
 # It is used when something opens outside Windows Terminal, e.g. "Run as administrator"
 # on a shortcut, or an old app that starts its own console.
-param([int]$FontSize = 20)   # pixel height; 20 px is about 14 pt
+$fit = & "$PSScriptRoot\font-size.ps1" -Fit   # font + window size fitted to this screen
+$FontSize = [math]::Round($fit.Pt * 10 / 7)       # cell height in px: 14 pt -> 20 px
 function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 
 # Console colour table order: black, blue, green, cyan, red, magenta, yellow, white, then bright.
@@ -16,6 +17,8 @@ $values = @{
   ScreenColors = 0x07
   PopupColors  = 0x5D                        # magenta box, mauve text
   CursorType   = 1                           # vertical bar
+  WindowSize   = ($fit.Rows -shl 16) -bor $fit.Cols          # starting size, rows << 16 | cols
+  ScreenBufferSize = (9001 -shl 16) -bor $fit.Cols            # same width, long scrollback
 }
 for ($i = 0; $i -lt 16; $i++) {
   $c = $hex[$i]

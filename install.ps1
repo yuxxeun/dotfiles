@@ -147,7 +147,10 @@ if ($clink) {
 
 # Git Bash's own window (mintty): same Catppuccin theme + Nerd Font
 Backup "$HOME\.minttyrc"
-Copy-Item "$Dot\config\minttyrc" "$HOME\.minttyrc" -Force
+# font + starting window size fitted to this screen (dot font-size N to pick the font yourself)
+$Fit = & "$Dot\scripts\font-size.ps1" -Fit
+$FontPt = $Fit.Pt
+Write-Text "$HOME\.minttyrc" ([IO.File]::ReadAllText("$Dot\config\minttyrc") -replace '(?m)^FontHeight=\d+', "FontHeight=$FontPt" -replace '(?m)^Columns=\d+', "Columns=$($Fit.Cols)" -replace '(?m)^Rows=\d+', "Rows=$($Fit.Rows)")
 Say 'Git Bash window (mintty) themed'
 
 # Classic console window (conhost): used by admin shortcuts and apps that open their own console
@@ -205,6 +208,9 @@ if (-not $SkipTerminal) {
     $cfg = Get-Content "$Dot\config\terminal.json" -Raw | ConvertFrom-Json
     Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -ne $cfg.scheme.name }) + $cfg.scheme)
     Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -ne $cfg.theme.name })  + $cfg.theme)
+    $cfg.profileDefaults.font.size = $FontPt
+    $cfg.global.initialCols = $Fit.Cols
+    $cfg.global.initialRows = $Fit.Rows
     foreach ($p in $cfg.global.PSObject.Properties) { Set-Prop $s $p.Name $p.Value }
     foreach ($p in $cfg.profileDefaults.PSObject.Properties) { Set-Prop $s.profiles.defaults $p.Name $p.Value }
 
@@ -241,7 +247,7 @@ if (-not $SkipTerminal) {
 
     New-Item -ItemType Directory -Force (Split-Path $wt) | Out-Null
     [IO.File]::WriteAllText($wt, ($s | ConvertTo-Json -Depth 32), $Utf8)
-    Say 'theme, font and profiles applied'
+    Say "theme, font ($FontPt pt), window $($Fit.Cols)x$($Fit.Rows) and profiles applied"
 
     # Make Windows Terminal the default terminal app, so cmd/PowerShell opened from
     # Start, Win+R or Explorer also get the theme (Windows 11 / Terminal 1.15+).

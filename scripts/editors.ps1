@@ -46,11 +46,19 @@ $hyper = @("$env:APPDATA\Hyper\.hyper.js", "$HOME\.hyper.js") | Where-Object { T
 if ($hyper) {
   $t = [IO.File]::ReadAllText($hyper)
   $h = Get-Content "$dot\config\hyper.json" -Raw | ConvertFrom-Json
+  # Hyper sizes fonts in CSS pixels, the other terminals in points: 14 pt = 19 px
+  $fit = & "$PSScriptRoot\font-size.ps1" -Fit; $pt = $fit.Pt
+  $h | Add-Member fontSize ([string][math]::Round($pt * 4 / 3)) -Force
   foreach ($p in $h.PSObject.Properties) {
     $t = [regex]::Replace($t, "(?m)^(\s*$($p.Name):\s*)[^\r\n]*?(,?\s*(//[^\r\n]*)?)$", { param($m) $m.Groups[1].Value + $p.Value + ',' }, 'None')
   }
+  # starting window (hyper-window-size plugin), in pixels, centred on the screen
+  $win = "hyperWindowSize: {`n            width: $($fit.Width),`n            height: $($fit.Height),`n            startX: $($fit.X),`n            startY: $($fit.Y)`n        },"
+  if ($t -match 'hyperWindowSize\s*:\s*\{') { $t = [regex]::Replace($t, 'hyperWindowSize\s*:\s*\{[^}]*\},?', { param($m) $win }) }
+  else { $t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        $win" }, 'None') }
+  if ($t -notmatch 'hyper-window-size') { $t = $t -replace '(plugins:\s*\[)', '$1"hyper-window-size", ' }
   if ($t -notmatch '@catppuccin/hyper') { $t = $t -replace '(plugins:\s*\[)', '$1"@catppuccin/hyper", ' }
   Backup $hyper
   [IO.File]::WriteAllText($hyper, $t, $utf8)
-  Say 'Hyper: Catppuccin + Nerd Font'
+  Say "Hyper: Catppuccin + Nerd Font ($([math]::Round($pt * 4 / 3)) px = $pt pt), window $($fit.Width)x$($fit.Height)"
 }
