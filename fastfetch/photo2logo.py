@@ -4,7 +4,7 @@
 
 Default: 8 Catppuccin grey tones, no dithering, 28x13 characters (about as tall as the info).
 Writes fastfetch/logo.local.txt, which git ignores, so personal photos stay on this machine.
-The shells use logo.local.txt when it exists, otherwise the synthwave logo.txt.
+The shells use logo.local.txt when it exists, otherwise the default logo.txt (cat).
 Delete logo.local.txt to go back.
 
   --tones N    number of grey tones (default 8; fewer = more "pixel art")

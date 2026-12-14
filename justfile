@@ -45,14 +45,15 @@ logo-color image *args:
     Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --colors 12 {{args}}
     & '{{dot}}\scripts\show.ps1'
 
-# back to the default synthwave logo
+# back to the default logo (drops the photo logo)
 logo-reset:
-    Remove-Item '{{ff}}\logo.local.*' -ErrorAction SilentlyContinue; 'Logo kembali ke synthwave.'
+    Remove-Item '{{ff}}\logo.local.*' -ErrorAction SilentlyContinue; 'Logo kembali ke logo bawaan.'
     & '{{dot}}\scripts\show.ps1'
 
-# rebuild the synthwave logo after editing gen_logo.py
-logo-synthwave:
-    python '{{ff}}\gen_logo.py'
+# pick the default logo (shown when there is no photo logo): kucing | synthwave
+logo-style style="kucing":
+    python '{{ff}}\gen_logo.py' --style {{style}}
+    & '{{dot}}\scripts\show.ps1'
 
 # show the logo + system info
 show:

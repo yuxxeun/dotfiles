@@ -68,10 +68,17 @@ Day-to-day tasks live in the [`justfile`](justfile). Run them from any directory
 | `dot add-app <winget-id> <command>` | install an app and add it to `packages.txt` |
 | `dot logo <image>` | use a photo as the greeting logo |
 | `dot logo-reset` | back to the default logo |
+| `dot logo-style <name>` | pick the default logo: `kucing` (default) or `synthwave` |
 | `dot save "message"` / `dot push` | commit / push changes |
 
 Shell aliases: `ll`, `la`, `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` / `Ctrl+T` (fzf, bash),
 `myip`, `weather`, `ff` / `fastfetch`.
+
+### Default logo
+
+Without a photo logo, the greeting shows `fastfetch/logo.txt`: a Catppuccin pixel-art cat (`kucing`),
+matching the cat in the prompt. Switch to the retro sunset with `dot logo-style synthwave`, and back with
+`dot logo-style kucing`. The designs live in [`fastfetch/gen_logo.py`](fastfetch/gen_logo.py).
 
 ### Photo logo
 

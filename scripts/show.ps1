@@ -1,4 +1,4 @@
-# Show fastfetch with the same logo logic as the shells (photo logo if present, else synthwave).
+# Show fastfetch with the same logo logic as the shells (photo logo if present, else the default logo).
 $dot = Split-Path $PSScriptRoot
 $cfg = "$dot\fastfetch\config.jsonc"
 $local = "$dot\fastfetch\logo.local.txt"
