@@ -24,19 +24,21 @@ git clone https://github.com/yuxxeun/dotfiles $HOME\dotfiles
 powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\install.ps1
 ```
 
-The folder can be anywhere. Flags: `-SkipPackages`, `-SkipFont`, `-SkipTerminal`.
+The folder can be anywhere. Flags: `-SkipPackages`, `-SkipFont`, `-SkipTerminal`, `-Stacks node,bun`.
 
 </details>
 
 ## What you get
 
-- **Apps** from [`packages.txt`](packages.txt): starship, fastfetch, eza, bat, fzf, zoxide, clink, just, and more
+- **Apps** from [`packages/core.txt`](packages/core.txt): starship, fastfetch, eza, bat, fzf, zoxide, clink, just, and more
 - **Font** for your user and for all users, so admin windows show icons too
 - **One prompt** in bash, PowerShell 5.1/7 and cmd, with the same aliases and greeting
 - **One theme** in Windows Terminal, the Git Bash window, the classic console, VS Code and Hyper
+- **Git** defaults and aliases ([`config/gitconfig`](config/gitconfig)), plus a name/email per folder
+- **Language stacks** if you want them: the installer asks once, `dot stack` adds more later
 
 Files it replaces are backed up as `*.bak-<timestamp>`. Your VS Code settings are kept, apart from the
-keys in [`editors/vscode.json`](editors/vscode.json).
+keys in [`config/vscode.json`](config/vscode.json).
 
 ## Commands
 
@@ -51,14 +53,38 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot font-size 15` | change the font size |
 | `dot logo <image>` | turn a photo into the greeting logo |
 | `dot logo-reset` | back to the default logo |
+| `dot stack node bun` | install language stacks (`dot stack` lists them) |
+| `dot identity` | git name/email, see below |
+| `dot git-clean` | delete merged or gone branches in the current repo |
 | `dot add-app <id> <cmd>` | install an app with winget and keep it in the list |
 
-Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+T` (fzf), `ff`, `myip`, `weather`.
+Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+T` (fzf), `g` (git), `lg` (lazygit), `ff`, `myip`, `weather`.
+
+## Stacks
+
+`node` (+ pnpm) · `bun` · `deno` · `python` (+ uv) · `go` · `rust` · `cpp` · `java` · `dotnet` · `php` · `ruby` · `zig` ·
+`tools` (gh, ripgrep, fd, jq, lazygit, delta) · `docker`. What you pick is remembered on this machine and
+`dot update` keeps it installed. Edit the list with `dot edit stacks`.
+
+## Git
+
+Every repo gets sane defaults: `main` as first branch, `pull` rebases, the first `push` sets the upstream,
+conflicts show the base. Your own `~/.gitconfig` still wins. Aliases include `git st`, `lg`, `bs` (branches
+by date), `undo`, `can`, `gone` and `whoami`; `git aliases` lists them all.
+
+Identities live in `~/.config/git/identities`, not in this repo:
+
+```powershell
+dot identity add personal "Budi Santoso" budi@mail.com             # default everywhere
+dot identity add kerja "Budi Santoso" budi@kantor.co.id D:\kerja   # every repo under D:\kerja
+dot identity use kerja                                             # just this repo
+dot identity                                                       # list, and who you are here
+```
 
 ## Customize
 
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
-the right. Edit with `dot edit prompt` ([`starship/starship.toml`](starship/starship.toml)).
+the right. Edit with `dot edit prompt` ([`config/starship.toml`](config/starship.toml)).
 
 **Logo.** The default is a pixel cat. `dot logo-style synthwave` swaps it for a sunset. For your own photo:
 
@@ -69,6 +95,16 @@ dot logo ~/Pictures/me.jpg --zoom 1.3 --x 0.6
 Photo logos stay on your machine (`fastfetch/logo.local.txt` is git-ignored).
 
 **Per machine.** `~/.bashrc.local` and `~/.profile.local.ps1` load if they exist and aren't tracked.
+
+## Layout
+
+```text
+shell/      bashrc, profile.ps1 (PowerShell), clink.lua + aliases.doskey (cmd)
+config/     starship, Windows Terminal, mintty, VS Code, Hyper, git
+packages/   core.txt (always), stacks.txt (optional)
+fastfetch/  greeting config, logo and logo tools
+scripts/    what install.ps1 and `dot` run
+```
 
 ## Notes
 

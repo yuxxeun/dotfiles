@@ -4,7 +4,7 @@
 # C:\Users\x\AppData\Local -> /c/Users/x/AppData/Local in pure bash (cygpath costs a process, ~150 ms)
 _drv="${LOCALAPPDATA:0:1}"; _lad="${LOCALAPPDATA:2}"; _lad="/${_drv,,}${_lad//\\//}"; unset _drv
 export PATH="$PATH:$_lad/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
-export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
+export STARSHIP_CONFIG="$DOTFILES/config/starship.toml"
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
 
@@ -75,6 +75,8 @@ _ff() {
 }
 has fastfetch && alias fastfetch='_ff'
 alias grep='grep --color=auto'
+alias g='git'
+has lazygit && alias lg='lazygit'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias cls='clear'

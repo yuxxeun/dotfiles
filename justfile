@@ -78,22 +78,35 @@ console:
 editors:
     & '{{dot}}\scripts\editors.ps1'
 
-# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | vscode | hyper | packages | justfile
+# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | vscode | hyper | packages | stacks | git | justfile
 edit what="prompt":
     & '{{dot}}\scripts\edit.ps1' {{what}}
 
 # ── Apps ──────────────────────────────────────────────────────
 
-# install an app and remember it, e.g.  just add-app BurntSushi.ripgrep.MSVC rg
+# language stacks: no name lists them, e.g.  dot stack node bun python   (or: dot stack all)
+stack *names:
+    & '{{dot}}\scripts\packages.ps1' {{names}}
+
+# install an app and remember it, e.g.  dot add-app BurntSushi.ripgrep.MSVC rg
 add-app id cmd:
     winget install --id {{id}} -e --accept-source-agreements --accept-package-agreements
-    Add-Content '{{dot}}\packages.txt' ('{0,-27} {1}' -f '{{id}}', '{{cmd}}')
+    Add-Content '{{dot}}\packages\core.txt' ('{0,-27} {1}' -f '{{id}}', '{{cmd}}')
 
-# list the apps the installer manages
+# list the base apps the installer manages
 apps:
-    Get-Content '{{dot}}\packages.txt' | Where-Object { $_ -and -not $_.StartsWith('#') }
+    Get-Content '{{dot}}\packages\core.txt' | Where-Object { $_ -and -not $_.StartsWith('#') }
 
 # ── Git ───────────────────────────────────────────────────────
+
+# git name/email: list | add <id> "<Full Name>" <email> [folder] | use <id> | rm <id>
+identity action="list" id="" fullname="" email="" folder="":
+    & '{{dot}}\scripts\identity.ps1' '{{action}}' '{{id}}' '{{replace(fullname, "'", "''")}}' '{{email}}' '{{folder}}' -Cwd '{{invocation_directory_native()}}'
+
+# delete local branches that are merged or gone on the remote (asks first)
+git-clean:
+    & '{{dot}}\scripts\git-clean.ps1' '{{invocation_directory_native()}}'
+# ── This repo ─────────────────────────────────────────────────
 
 # show what changed
 status:

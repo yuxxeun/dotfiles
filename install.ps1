@@ -2,12 +2,13 @@
   dotfiles installer for Windows - runs on Windows PowerShell 5.1 and PowerShell 7.
   Works on a fresh machine and is safe to run again (anything it replaces is backed up).
 
-    powershell -ExecutionPolicy Bypass -File .\install.ps1 [-SkipPackages] [-SkipFont] [-SkipTerminal]
+    powershell -ExecutionPolicy Bypass -File .\install.ps1 [-SkipPackages] [-SkipFont] [-SkipTerminal] [-Stacks node,bun]
 #>
 param(
   [switch]$SkipPackages,
   [switch]$SkipFont,
   [switch]$SkipTerminal,
+  [string[]]$Stacks,           # optional stacks to install, e.g. -Stacks node,bun (see packages/stacks.txt)
   [string]$TerminalSettings   # override settings.json path (for testing)
 )
 $ErrorActionPreference = 'Stop'
@@ -37,22 +38,14 @@ Write-Host "`ndotfiles -> $Dot" -ForegroundColor Blue
 
 # ── 1. Packages ──────────────────────────────────────────────
 if (-not $SkipPackages) {
-  Step 'Packages (winget)'
-  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-    throw 'winget not found. Install/update "App Installer" from the Microsoft Store, then run this again.'
-  }
-  $pkgs = Get-Content "$Dot\packages.txt" | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }
-  foreach ($line in $pkgs) {
-    $id, $cmd = $line.Trim() -split '\s+', 2
-    if ($cmd -and (Get-Command $cmd -ErrorAction SilentlyContinue)) { Say "$id (already)"; continue }
-    winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
-    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { Warn "${id}: winget exit code $LASTEXITCODE" }
-    else { Say "$id installed" }
-    Update-Path
-  }
+  Step 'Apps (winget)'
+  & "$Dot\scripts\packages.ps1" -Core
+  # optional language stacks: the ones given, else the ones picked before, else ask once
+  if ($Stacks) { & "$Dot\scripts\packages.ps1" @Stacks }
+  elseif ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) { & "$Dot\scripts\packages.ps1" -Ask }
+  else { & "$Dot\scripts\packages.ps1" -Remembered }
 }
 Update-Path
-
 # ── 2. Font ──────────────────────────────────────────────────
 if (-not $SkipFont) {
   Step 'JetBrainsMono Nerd Font'
@@ -104,8 +97,8 @@ $dotFwd = $Dot -replace '\\', '/'
 $bashStub = @'
 # dotfiles-stub (written by install.ps1)
 export DOTFILES="__DOT__"
-if [ -f "$DOTFILES/bash/bashrc" ]; then
-  . "$DOTFILES/bash/bashrc"
+if [ -f "$DOTFILES/shell/bashrc" ]; then
+  . "$DOTFILES/shell/bashrc"
 else
   echo "dotfiles tidak ditemukan di $DOTFILES - folder dipindah? jalankan install.ps1 dari lokasi barunya"
 fi
@@ -113,8 +106,8 @@ fi
 $psStub = @'
 # dotfiles-stub (written by install.ps1)
 $env:DOTFILES = '__DOT__'
-if (Test-Path "$env:DOTFILES\powershell\profile.ps1") {
-  . "$env:DOTFILES\powershell\profile.ps1"
+if (Test-Path "$env:DOTFILES\shell\profile.ps1") {
+  . "$env:DOTFILES\shell\profile.ps1"
 } else {
   Write-Host "dotfiles tidak ditemukan di $env:DOTFILES - folder dipindah? jalankan install.ps1 dari lokasi barunya" -ForegroundColor Yellow
 }
@@ -139,7 +132,7 @@ if ("$pol".Trim() -in 'Undefined', 'Restricted') {
 
 # Environment for every shell and app
 [Environment]::SetEnvironmentVariable('DOTFILES', $Dot, 'User')
-[Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', "$Dot\starship\starship.toml", 'User')
+[Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', "$Dot\config\starship.toml", 'User')
 $env:DOTFILES = $Dot
 
 # cmd.exe via Clink: same prompt, aliases, greeting
@@ -147,13 +140,14 @@ $clink = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\
   Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($clink) {
   & $clink autorun install -- --quiet | Out-Null
-  & $clink installscripts "$Dot\cmd" | Out-Null
+  try { & $clink uninstallscripts "$Dot\cmd" 2>&1 | Out-Null } catch {}   # old location (before shell\)
+  & $clink installscripts "$Dot\shell" | Out-Null
   Say 'cmd.exe linked (Clink)'
 } else { Warn 'Clink not found - cmd.exe keeps its default prompt' }
 
 # Git Bash's own window (mintty): same Catppuccin theme + Nerd Font
 Backup "$HOME\.minttyrc"
-Copy-Item "$Dot\mintty\minttyrc" "$HOME\.minttyrc" -Force
+Copy-Item "$Dot\config\minttyrc" "$HOME\.minttyrc" -Force
 Say 'Git Bash window (mintty) themed'
 
 # Classic console window (conhost): used by admin shortcuts and apps that open their own console
@@ -162,6 +156,29 @@ Say 'Git Bash window (mintty) themed'
 # VS Code (+ forks) and Hyper: Catppuccin theme/icons, Nerd Font, indentation
 & "$Dot\scripts\editors.ps1"
 
+# Git: shared settings + aliases, included at the top of ~/.gitconfig so your own lines win
+if (Get-Command git -ErrorAction SilentlyContinue) {
+  $gc = Join-Path $HOME '.gitconfig'
+  $inc = ($Dot -replace '\\', '/') + '/config/gitconfig'
+  $text = if (Test-Path $gc) { [IO.File]::ReadAllText($gc) } else { '' }
+  # drop an include from an older location of this folder, then add ours first
+  $text = [regex]::Replace($text, '(?m)^\[include\]\s*\r?\n\s*path\s*=\s*(.*/config/gitconfig)\s*\r?\n', { param($m) if ($m.Groups[1].Value -eq $inc) { $m.Value } else { '' } })
+  if (-not $text.Contains($inc)) {
+    Backup $gc
+    Write-Text $gc ("[include]`n`tpath = $inc`n" + $text)
+  }
+  Say 'git settings + aliases (git aliases to list them)'
+  if (-not (git config --global user.email)) {
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+      $n = Read-Host '  Git name for your commits (Enter to skip)'
+      if ($n) {
+        $e = Read-Host '  Git email'
+        if ($e) { & "$Dot\scripts\identity.ps1" add personal $n $e }
+      }
+    }
+    if (-not (git config --global user.email)) { Warn 'no git identity yet: dot identity add personal "Your Name" you@mail.com' }
+  }
+}
 # ── 4. Windows Terminal ──────────────────────────────────────
 if (-not $SkipTerminal) {
   Step 'Windows Terminal (Catppuccin Mocha)'
@@ -185,7 +202,7 @@ if (-not $SkipTerminal) {
     if (-not $s.profiles.defaults) { Set-Prop $s.profiles 'defaults' ([pscustomobject]@{}) }
     if (-not $s.profiles.list) { Set-Prop $s.profiles 'list' @() }
 
-    $cfg = Get-Content "$Dot\terminal\settings.json" -Raw | ConvertFrom-Json
+    $cfg = Get-Content "$Dot\config\terminal.json" -Raw | ConvertFrom-Json
     Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -ne $cfg.scheme.name }) + $cfg.scheme)
     Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -ne $cfg.theme.name })  + $cfg.theme)
     foreach ($p in $cfg.global.PSObject.Properties) { Set-Prop $s $p.Name $p.Value }

@@ -1,13 +1,13 @@
 # ── dotfiles · PowerShell ───────────────────────────────────
 # Dot-sourced from $PROFILE (a small stub written by install.ps1).
 if (-not $env:DOTFILES) { $env:DOTFILES = "$HOME\dotfiles" }
-$env:STARSHIP_CONFIG = "$env:DOTFILES\starship\starship.toml"
+$env:STARSHIP_CONFIG = "$env:DOTFILES\config\starship.toml"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 # Find the tools used below with plain file checks on PATH (Get-Command costs ~200 ms on first use)
 $script:apps = @{}
 foreach ($dir in $env:Path -split ';') {
   if (-not $dir) { continue }
-  foreach ($n in 'starship', 'zoxide', 'eza', 'fastfetch') {
+  foreach ($n in 'starship', 'zoxide', 'eza', 'fastfetch', 'lazygit') {
     if (-not $apps[$n] -and [IO.File]::Exists("$dir\$n.exe")) { $apps[$n] = "$dir\$n.exe" }
   }
 }
@@ -72,6 +72,8 @@ if (Test-Cmd fastfetch) {
 Remove-Item Alias:curl -Force -ErrorAction SilentlyContinue   # real curl, not Invoke-WebRequest
 Remove-Item Alias:wget -Force -ErrorAction SilentlyContinue
 Set-Alias curl curl.exe
+Set-Alias g git
+if (Test-Cmd lazygit) { Set-Alias lg lazygit }
 function myip    { curl.exe -s https://ifconfig.me; "" }
 function weather { curl.exe -s "wttr.in/?0" }
 function ~       { Set-Location $HOME }   # type ~ to jump home (same in bash and cmd)

@@ -1,0 +1,84 @@
+# Shared git settings. install.ps1 includes this file at the top of ~/.gitconfig, so anything
+# you set in ~/.gitconfig yourself still wins. Name/email: `dot identity` (kept out of this repo).
+
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true              # no merge bubbles on `git pull`
+[rebase]
+	autoStash = true           # pull/rebase with uncommitted changes
+	autoSquash = true
+	updateRefs = true
+[push]
+	autoSetupRemote = true     # first `git push` of a new branch just works
+	default = current
+	followTags = true
+[fetch]
+	prune = true
+	pruneTags = true
+[rerere]
+	enabled = true             # remember how a conflict was solved
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	renames = true
+[commit]
+	verbose = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[column]
+	ui = auto
+[help]
+	autocorrect = prompt
+[core]
+	longpaths = true           # node_modules deeper than 260 characters
+
+# Catppuccin-ish colours
+[color "branch"]
+	current = magenta bold
+	remote = blue
+[color "status"]
+	added = green
+	changed = yellow
+	untracked = red
+[color "diff"]
+	meta = blue
+	frag = magenta
+	old = red
+	new = green
+
+[alias]
+	st = status -sb
+	s = status -sb
+	co = checkout
+	sw = switch
+	br = branch
+	ci = commit
+	cm = commit -m
+	ca = commit --amend
+	can = commit --amend --no-edit
+	a = add
+	aa = add -A
+	unstage = restore --staged
+	undo = reset --soft HEAD~1                 # take back the last commit, keep the changes
+	discard = restore                          # git discard <file>: throw away edits
+	fa = fetch --all
+	r = rebase
+	rc = rebase --continue
+	ra = rebase --abort
+	last = log -1 --stat
+	lg = log --graph --date=relative --format='%C(magenta)%h%C(reset) %C(blue)%ad%C(reset) %s%C(yellow)%d%C(reset) %C(dim)%an%C(reset)'
+	ll = log --graph --date=relative --format='%C(magenta)%h%C(reset) %C(blue)%ad%C(reset) %s%C(yellow)%d%C(reset) %C(dim)%an%C(reset)' --all
+	branches = branch --format='%(HEAD) %(color:magenta)%(refname:short)%(color:reset)  %(color:blue)%(committerdate:relative)%(color:reset)  %(contents:subject)  %(color:dim)%(authorname)%(color:reset)'
+	bs = branches
+	# conflict: keep my side (ours) / their side (theirs), for all files or the ones given
+	aco = "!f() { git checkout --ours -- \"${@:-.}\"; git add -u -- \"${@:-.}\"; }; f"
+	ace = "!f() { git checkout --theirs -- \"${@:-.}\"; git add -u -- \"${@:-.}\"; }; f"
+	# local branches whose remote branch is gone (merged and deleted on GitHub)
+	gone = "!git fetch -p -q && git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" {print $1}'"
+	whoami = "!echo \"$(git config user.name) <$(git config user.email)>\""
+	aliases = "!git config --get-regexp '^alias\\.' | sed 's/^alias\\.//' | sort"

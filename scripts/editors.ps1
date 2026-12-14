@@ -13,7 +13,7 @@ function Read-Jsonc($path) {
   if ($t.Trim()) { $t | ConvertFrom-Json } else { New-Object psobject }
 }
 
-$want = Get-Content "$dot\editors\vscode.json" -Raw | ConvertFrom-Json
+$want = Get-Content "$dot\config\vscode.json" -Raw | ConvertFrom-Json
 $editors = @(
   @{ name = 'VS Code';          dir = "$env:APPDATA\Code\User";           cli = 'code' },
   @{ name = 'VS Code Insiders'; dir = "$env:APPDATA\Code - Insiders\User"; cli = 'code-insiders' },
@@ -45,7 +45,7 @@ foreach ($e in $editors) {
 $hyper = @("$env:APPDATA\Hyper\.hyper.js", "$HOME\.hyper.js") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($hyper) {
   $t = [IO.File]::ReadAllText($hyper)
-  $h = Get-Content "$dot\editors\hyper.json" -Raw | ConvertFrom-Json
+  $h = Get-Content "$dot\config\hyper.json" -Raw | ConvertFrom-Json
   foreach ($p in $h.PSObject.Properties) {
     $t = [regex]::Replace($t, "(?m)^(\s*$($p.Name):\s*)[^\r\n]*?(,?\s*(//[^\r\n]*)?)$", { param($m) $m.Groups[1].Value + $p.Value + ',' }, 'None')
   }

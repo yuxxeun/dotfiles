@@ -2,17 +2,19 @@
 param([string]$What = 'prompt')
 $dot = Split-Path $PSScriptRoot
 $files = [ordered]@{
-  prompt    = 'starship\starship.toml'
-  theme     = 'terminal\settings.json'
+  prompt    = 'config\starship.toml'
+  theme     = 'config\terminal.json'
   info      = 'fastfetch\config.jsonc'
-  bash      = 'bash\bashrc'
-  pwsh      = 'powershell\profile.ps1'
-  cmd       = 'cmd\dotfiles.lua'
-  'alias-cmd' = 'cmd\aliases.doskey'
-  mintty    = 'mintty\minttyrc'
-  vscode    = 'editors\vscode.json'
-  hyper     = 'editors\hyper.json'
-  packages  = 'packages.txt'
+  bash      = 'shell\bashrc'
+  pwsh      = 'shell\profile.ps1'
+  cmd       = 'shell\clink.lua'
+  'alias-cmd' = 'shell\aliases.doskey'
+  mintty    = 'config\minttyrc'
+  vscode    = 'config\vscode.json'
+  hyper     = 'config\hyper.json'
+  packages  = 'packages\core.txt'
+  stacks    = 'packages\stacks.txt'
+  git       = 'config\gitconfig'
   justfile  = 'justfile'
 }
 if (-not $files.Contains($What)) {

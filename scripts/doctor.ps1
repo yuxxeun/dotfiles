@@ -9,7 +9,7 @@ function Check($ok, $label, $fix) {
 Write-Host "`ndotfiles: $dot" -ForegroundColor Magenta
 
 Write-Host "`nApps"
-Get-Content "$dot\packages.txt" | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') } | ForEach-Object {
+Get-Content "$dot\packages\core.txt" | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') } | ForEach-Object {
   $id, $cmd = $_.Trim() -split '\s+', 2
   if ($cmd -eq 'clink') {
     $ok = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat") | Where-Object { Test-Path $_ }
@@ -46,6 +46,27 @@ if (Test-Path $vs) {
 }
 $hy = "$env:APPDATA\Hyper\.hyper.js"
 if (Test-Path $hy) { Check (Select-String -Path $hy -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'Hyper: Nerd Font' 'dot editors' }
+
+Write-Host "`nGit"
+$gc = Join-Path $HOME '.gitconfig'
+Check ((Test-Path $gc) -and (Select-String -Path $gc -SimpleMatch (($dot -replace '\\', '/') + '/config/gitconfig') -Quiet)) 'shared settings + aliases (config/gitconfig)' 'dot apply'
+$who = git config --global user.email
+Check $who "default identity$(if ($who) { ": $(git config --global user.name) <$who>" })" 'dot identity add personal "Your Name" you@mail.com'
+
+$chosen = "$dot\packages\stacks.local"
+$names = if (Test-Path $chosen) { @(Get-Content $chosen | Where-Object { $_ -and -not $_.StartsWith('#') }) } else { @() }
+if ($names) {
+  Write-Host "`nStacks"
+  $cur = $null; $cmds = @{}
+  foreach ($l in Get-Content "$dot\packages\stacks.txt") {
+    if ($l -match '^\[(\w+)\]') { $cur = $Matches[1]; $cmds[$cur] = @() }
+    elseif ($cur -and $l.Trim() -and -not $l.Trim().StartsWith('#')) { $cmds[$cur] += ($l.Trim() -split '\s+')[1] }
+  }
+  foreach ($n in $names) {
+    $miss = @($cmds[$n] | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) })
+    Check (-not $miss) "$n$(if ($miss) { " (missing: $($miss -join ', '))" })" "dot stack $n"
+  }
+}
 
 Write-Host "`nLogo"
 if (Test-Path "$dot\fastfetch\logo.local.txt") { Write-Host "  [ok] photo logo (logo.local.txt)" -ForegroundColor Green }

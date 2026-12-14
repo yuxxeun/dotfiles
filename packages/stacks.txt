@@ -1,0 +1,55 @@
+# Optional stacks: `dot stack` lists them, `dot stack node bun go` installs them.
+# The ones you pick are remembered (packages/stacks.local) and kept installed by `dot update`.
+# [name] description, then one app per line:  winget-id  command (skipped if already on PATH)
+
+[node] Node.js LTS + pnpm
+OpenJS.NodeJS.LTS           node
+pnpm.pnpm                   pnpm
+
+[bun] Bun runtime
+Oven-sh.Bun                 bun
+
+[deno] Deno runtime
+DenoLand.Deno               deno
+
+[python] Python + uv
+Python.Python.3.14          python
+astral-sh.uv                uv
+
+[go] Go
+GoLang.Go                   go
+
+[rust] Rust via rustup (needs a C linker: VS build tools, or cpp)
+Rustlang.Rustup             rustup
+
+[cpp] C/C++: GCC (MinGW) + CMake
+BrechtSanders.WinLibs.POSIX.UCRT gcc
+Kitware.CMake               cmake
+
+[java] Java 25 (Temurin JDK)
+EclipseAdoptium.Temurin.25.JDK java
+
+[dotnet] .NET 10 SDK
+Microsoft.DotNet.SDK.10     dotnet
+
+[php] PHP 8.5
+PHP.PHP.8.5                 php
+
+[ruby] Ruby 3.4 + DevKit
+RubyInstallerTeam.RubyWithDevKit.3.4 ruby
+
+[zig] Zig
+zig.zig                     zig
+
+[tools] gh, ripgrep, fd, jq, lazygit, delta, hyperfine, tldr
+GitHub.cli                  gh
+BurntSushi.ripgrep.MSVC     rg
+sharkdp.fd                  fd
+jqlang.jq                   jq
+JesseDuffield.lazygit       lazygit
+dandavison.delta            delta
+sharkdp.hyperfine           hyperfine
+tldr-pages.tlrc             tldr
+
+[docker] Docker Desktop
+Docker.DockerDesktop        docker

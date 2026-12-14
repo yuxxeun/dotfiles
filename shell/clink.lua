@@ -1,13 +1,13 @@
--- dotfiles · cmd.exe (loaded by Clink: `clink installscripts <dotfiles>\cmd`)
+-- dotfiles · cmd.exe (loaded by Clink: `clink installscripts <dotfiles>\shell`)
 -- Same prompt, aliases and greeting as bash / PowerShell.
 local dot = os.getenv("DOTFILES") or (os.getenv("USERPROFILE") .. "\\dotfiles")
-os.setenv("STARSHIP_CONFIG", dot .. "\\starship\\starship.toml")
+os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml")
 
 -- UTF-8 console so icons render
 os.execute("chcp 65001 >nul")
 
 -- Aliases (doskey macros)
-os.execute('doskey /macrofile="' .. dot .. '\\cmd\\aliases.doskey"')
+os.execute('doskey /macrofile="' .. dot .. '\\shell\\aliases.doskey"')
 
 -- `~`, `cd ~` and `cd ~/projects` like bash and PowerShell: cmd doesn't know ~, so rewrite the line
 -- to `cd /d "%USERPROFILE%\projects"` before it runs (/d also switches drive, e.g. from D:).
