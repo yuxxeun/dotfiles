@@ -5,12 +5,18 @@
 add_newline = true
 palette = "mocha"
 
+# Line 1: where you are + git on the left; $fill pushes the rest (languages, duration, clock)
+# to the right edge. Works in every shell, unlike right_format which bash doesn't support.
 format = """
 [\u256d\u2500](overlay1) $directory$git_branch$git_status\
+$fill\
 $nodejs$bun$deno${custom.pnpm}${custom.yarn}\
 $python$rust$golang$php$java$kotlin$dart$dotnet$ruby$lua$c\
-$cmd_duration
+$cmd_duration$time
 [\u2570\u2500](overlay1)$character"""
+
+[fill]
+symbol = " "
 
 [palettes.mocha]
 mauve = "#cba6f7"
@@ -54,38 +60,50 @@ style = "mauve"
 format = "[on](overlay1) [$symbol$branch]($style) "
 
 [git_status]
+# icon + count per kind of change, e.g.   2   1   1
 style = "peach"
-format = "([$all_status$ahead_behind]($style) )"
+format = "($all_status$ahead_behind)"
+conflicted = "[ $count](red) "
+modified = "[ $count](yellow) "
+staged = "[ $count](green) "
+renamed = "[ $count](lavender) "
+deleted = "[ $count](red) "
+untracked = "[ $count](peach) "
+stashed = "[ $count](sky) "
+ahead = "[$count](green) "
+behind = "[$count](red) "
+diverged = "[$ahead_count $behind_count](peach) "
+up_to_date = ""
 
 [nodejs]
 symbol = " "
 style = "green"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [python]
 symbol = " "
 style = "yellow"
-format = "[via](overlay1) [$symbol( \\($virtualenv\\))]($style) "
+format = "[$symbol( $virtualenv)]($style) "
 
 [rust]
 symbol = " "
 style = "peach"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [golang]
 symbol = " "
 style = "sky"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [php]
 symbol = " "
 style = "lavender"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [java]
 symbol = " "
 style = "red"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 # Languages / runtimes appear only when the folder has their marker files.
 # Icons only, no version: showing a version runs e.g. `node --version` on every prompt,
@@ -94,42 +112,42 @@ format = "[via](overlay1) [$symbol]($style) "
 [bun]
 symbol = " "
 style = "peach"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [deno]
 symbol = " "
 style = "green"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [kotlin]
 symbol = " "
 style = "mauve"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [dart]
 symbol = " "
 style = "sky"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [dotnet]
 symbol = " "
 style = "lavender"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [ruby]
 symbol = " "
 style = "red"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [lua]
 symbol = " "
 style = "blue"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 [c]
 symbol = " "
 style = "blue"
-format = "[via](overlay1) [$symbol]($style) "
+format = "[$symbol]($style) "
 
 # Package managers (only when their lockfile exists). No version: `pnpm --version` costs ~0.5 s per prompt.
 [custom.pnpm]
@@ -146,7 +164,12 @@ format = "[$symbol]($style) "
 
 [cmd_duration]
 min_time = 2000
-format = "[took $duration](overlay1)"
+format = "[\uf253 $duration](overlay1) "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[\uf017 $time](text)"
 
 [character]
 # Nerd Font cat (md-cat, U+F011B) - turns red when the last command failed.
