@@ -60,21 +60,21 @@ style = "mauve"
 format = "[on](overlay1) [$symbol$branch]($style) "
 
 [git_status]
-# icon + count per kind of change, e.g.   2   1   1
+# icon + count per kind of change (Material icons): pencil = modified, check = staged,
+# help circle = untracked, trash = deleted, swap = renamed, layers = stashed, arrows = ahead/behind
 style = "peach"
 format = "($all_status$ahead_behind)"
-conflicted = "[ $count](red) "
-modified = "[ $count](yellow) "
-staged = "[ $count](green) "
-renamed = "[ $count](lavender) "
-deleted = "[ $count](red) "
-untracked = "[ $count](peach) "
-stashed = "[ $count](sky) "
-ahead = "[$count](green) "
-behind = "[$count](red) "
-diverged = "[$ahead_count $behind_count](peach) "
+conflicted = "[\uf071 $count](red) "
+modified = "[\U000F03EB $count](yellow) "
+staged = "[\U000F012C $count](green) "
+renamed = "[\uf0ec $count](lavender) "
+deleted = "[\U000F01B4 $count](red) "
+untracked = "[\U000F02D7 $count](peach) "
+stashed = "[\U000F0328 $count](sky) "
+ahead = "[\u2191$count](green) "
+behind = "[\u2193$count](red) "
+diverged = "[\u2191$ahead_count \u2193$behind_count](peach) "
 up_to_date = ""
-
 [nodejs]
 symbol = " "
 style = "green"
