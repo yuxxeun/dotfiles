@@ -47,10 +47,19 @@ _init fzf      fzf --bash
 
 # Linux/mac-style aliases
 if has eza; then
-  alias ls='eza --icons --group-directories-first'
-  alias ll='eza -lh --icons --git --group-directories-first'
-  alias la='eza -lah --icons --git --group-directories-first'
-  alias tree='eza --tree --icons'
+  # Listing indented 3 columns, in line with the prompt text after "╭─ ".
+  # Only on screen: piped or redirected output stays plain eza.
+  _ezi() {
+    if [ -t 1 ]; then
+      eza --color=always --icons=always --width $(( ${COLUMNS:-100} - 3 )) "$@" | sed 's/^/   /'
+    else
+      eza "$@"
+    fi
+  }
+  alias ls='_ezi --grid --icons --group-directories-first'
+  alias ll='_ezi -lh --icons --git --group-directories-first'
+  alias la='_ezi -lah --icons --git --group-directories-first'
+  alias tree='_ezi --tree --icons'
 fi
 has bat  && alias cat='bat --paging=never --style=plain'
 has wget || alias wget='curl -LO --progress-bar'

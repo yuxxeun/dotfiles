@@ -44,10 +44,17 @@ if (Get-Module PSReadLine) {
 
 if (Test-Cmd eza) {
   Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
-  function ls   { eza --icons --group-directories-first @args }
-  function ll   { eza -lh --icons --git --group-directories-first @args }
-  function la   { eza -lah --icons --git --group-directories-first @args }
-  function tree { eza --tree --icons @args }
+  # Listing indented 3 columns, in line with the prompt text after "╭─ ".
+  # Only on screen: redirected output stays plain eza.
+  function Invoke-Eza {
+    if ([Console]::IsOutputRedirected) { eza @args; return }
+    $w = $Host.UI.RawUI.WindowSize.Width - 3
+    eza --color=always --icons=always --width $w @args | ForEach-Object { "   $_" }
+  }
+  function ls   { Invoke-Eza --grid --icons --group-directories-first @args }
+  function ll   { Invoke-Eza -lh --icons --git --group-directories-first @args }
+  function la   { Invoke-Eza -lah --icons --git --group-directories-first @args }
+  function tree { Invoke-Eza --tree --icons @args }
 }
 if (Test-Cmd fastfetch) {
   function ff {
