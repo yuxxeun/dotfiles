@@ -1,5 +1,6 @@
 # Check that the dotfiles setup is installed and points at this folder.
 $dot = Split-Path $PSScriptRoot
+. "$PSScriptRoot\lib.ps1"
 $script:bad = 0
 function Check($ok, $label, $fix) {
   if ($ok) { Write-Host "  [ok] $label" -ForegroundColor Green }
@@ -12,7 +13,7 @@ Write-Host "`nApps"
 Get-Content "$dot\packages\core.txt" | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') } | ForEach-Object {
   $id, $cmd = $_.Trim() -split '\s+', 2
   if ($cmd -eq 'clink') {
-    $ok = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat") | Where-Object { Test-Path $_ }
+    $ok = Find-Clink
     Check $ok $id 'just install'
   } else { Check (Get-Command $cmd -ErrorAction SilentlyContinue) "$id ($cmd)" 'just install' }
 }

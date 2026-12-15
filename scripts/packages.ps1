@@ -11,12 +11,13 @@ param([switch]$Core, [switch]$Remembered, [switch]$Ask, [Parameter(ValueFromRema
 $ErrorActionPreference = 'Stop'
 $dot = Split-Path $PSScriptRoot
 $chosenFile = "$dot\packages\stacks.local"
+. "$PSScriptRoot\lib.ps1"
 function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 function Update-Path {
   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
 function Test-App($cmd) {
-  if ($cmd -eq 'clink') { return [bool](@("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat") | Where-Object { Test-Path $_ }) }
+  if ($cmd -eq 'clink') { return [bool](Find-Clink) }
   [bool](Get-Command $cmd -ErrorAction SilentlyContinue)
 }
 function Install-App($id, $cmd) {

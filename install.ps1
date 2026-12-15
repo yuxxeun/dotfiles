@@ -173,8 +173,7 @@ $Theme = & "$Dot\scripts\theme.ps1" -Get
 $env:DOTFILES = $Dot
 
 # cmd.exe via Clink: same prompt, aliases, greeting
-$clink = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat", "$env:LOCALAPPDATA\Programs\clink\clink.bat") |
-  Where-Object { Test-Path $_ } | Select-Object -First 1
+$clink = Find-Clink
 if ($clink) {
   & $clink autorun install -- --quiet | Out-Null
   try { & $clink uninstallscripts "$Dot\cmd" 2>&1 | Out-Null } catch {}   # old location (before shell\)

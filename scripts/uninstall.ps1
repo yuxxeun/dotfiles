@@ -39,7 +39,7 @@ if ((Test-Path $gc) -and (Select-String -Path $gc -SimpleMatch '/config/gitconfi
     $t = [regex]::Replace($t, '(?m)^\[include\]\s*\r?\n\s*path\s*=\s*.*/config/gitconfig\s*\r?\n', '')
     [IO.File]::WriteAllText($gc, $t, (New-Object System.Text.UTF8Encoding($false))) } }
 }
-$clink = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$clink = Find-Clink
 if ($clink) { $plan += @{ what = 'cmd: stop loading Clink and these scripts'; do = { & $clink uninstallscripts "$dot\shell" 2>&1 | Out-Null; & $clink autorun uninstall 2>&1 | Out-Null } } }
 $plan += @{ what = 'environment: remove DOTFILES and STARSHIP_CONFIG'; do = {
   [Environment]::SetEnvironmentVariable('DOTFILES', $null, 'User'); [Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', $null, 'User') } }

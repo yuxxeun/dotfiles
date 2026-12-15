@@ -82,7 +82,13 @@ jobs:
           $line = Select-String -Path $log -Pattern 'Loaded \d+ Lua scripts' -ErrorAction SilentlyContinue | Select-Object -First 1
           "clink: $line"
           if (-not $line) { "::warning::no Clink log (no console on this runner?)"; exit 0 }
-          if ($line -match 'Loaded 0 Lua') { exit 1 }
+          if ($line -match 'Loaded 0 Lua') {
+            . .\scripts\lib.ps1
+            $c = Find-Clink
+            $scripts = if ($c) { (& $c info 2>&1 | Select-String '^scripts') -replace '\s+', ' ' } else { 'clink.bat not found' }
+            "::error::Clink loaded 0 scripts. clink=$c; $scripts"
+            exit 1
+          }
 
       - name: Prompt renders with every theme
         shell: pwsh

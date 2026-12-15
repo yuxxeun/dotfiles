@@ -20,3 +20,12 @@ function Backup-File([string]$Path, [int]$Keep = 3) {
 function Get-FirstBackup([string]$Path) {
   Get-ChildItem "$Path.bak-*" -Force -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
 }
+
+# clink.bat, wherever it was installed (winget, the clink installer, scoop or Chocolatey), or $null
+function Find-Clink {
+  $c = @("${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat", "$env:LOCALAPPDATA\Programs\clink\clink.bat",
+         "$env:USERPROFILE\scoop\apps\clink\current\clink.bat") + @(Get-ChildItem "$env:ProgramData\chocolatey\lib\clink*" -Recurse -Filter clink.bat -ErrorAction SilentlyContinue | ForEach-Object FullName)
+  $hit = $c | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+  if (-not $hit) { $g = Get-Command clink.bat, clink -ErrorAction SilentlyContinue | Select-Object -First 1; if ($g) { $hit = $g.Source } }
+  $hit
+}
