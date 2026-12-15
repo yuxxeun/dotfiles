@@ -29,3 +29,12 @@ function Find-Clink {
   if (-not $hit) { $g = Get-Command clink.bat, clink -ErrorAction SilentlyContinue | Select-Object -First 1; if ($g) { $hit = $g.Source } }
   $hit
 }
+
+# JSON with comments and trailing commas: drop // comments (outside strings) and trailing commas before parsing.
+# (Windows Terminal, VS Code settings)
+function Read-Jsonc($path) {
+  $t = [IO.File]::ReadAllText($path)
+  $t = [regex]::Replace($t, '("(?:\\.|[^"\\])*")|//[^\n]*|/\*[\s\S]*?\*/', { param($m) if ($m.Groups[1].Success) { $m.Value } else { '' } })
+  $t = [regex]::Replace($t, '("(?:\\.|[^"\\])*")|,(\s*[}\]])', { param($m) if ($m.Groups[1].Success) { $m.Value } else { $m.Groups[2].Value } })
+  if ($t.Trim()) { $t | ConvertFrom-Json } else { New-Object psobject }
+}

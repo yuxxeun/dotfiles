@@ -6,14 +6,6 @@ function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 . "$PSScriptRoot\lib.ps1"
 function Backup($p) { Backup-File $p | Out-Null }   # skips unchanged files, keeps the first + newest 3
 
-# VS Code settings.json is JSONC: drop // comments (outside strings) and trailing commas before parsing.
-function Read-Jsonc($path) {
-  $t = [IO.File]::ReadAllText($path)
-  $t = [regex]::Replace($t, '("(?:\\.|[^"\\])*")|//[^\n]*|/\*[\s\S]*?\*/', { param($m) if ($m.Groups[1].Success) { $m.Value } else { '' } })
-  $t = [regex]::Replace($t, '("(?:\\.|[^"\\])*")|,(\s*[}\]])', { param($m) if ($m.Groups[1].Success) { $m.Value } else { $m.Groups[2].Value } })
-  if ($t.Trim()) { $t | ConvertFrom-Json } else { New-Object psobject }
-}
-
 $want = Get-Content "$dot\config\vscode.json" -Raw | ConvertFrom-Json
 # colours from the current dot theme: its VS Code theme, Catppuccin icons, terminal colours to match
 $th = & "$PSScriptRoot\theme.ps1" -Get

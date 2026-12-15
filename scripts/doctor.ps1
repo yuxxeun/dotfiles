@@ -36,7 +36,9 @@ Check (Test-Path ~/.minttyrc) '~/.minttyrc (Git Bash window)' 'just apply'
 Write-Host "`nWindows Terminal"
 $wt = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
 $th = & "$dot\scripts\theme.ps1" -Get
-Check ((Test-Path $wt) -and (Select-String -Path $wt -SimpleMatch $th.Scheme -Quiet)) "$($th.Scheme) theme" 'dot apply'
+# read the JSON: PowerShell 5.1 writes ' as \u0027, so a text search misses names like Retro '82
+$wtScheme = if (Test-Path $wt) { try { (Read-Jsonc $wt).profiles.defaults.colorScheme } catch { $null } }
+Check ($wtScheme -eq $th.Scheme) "$($th.Scheme) theme" 'dot apply'
 Check ($env:STARSHIP_CONFIG -like '*dotfiles*starship.toml' -or [Environment]::GetEnvironmentVariable('STARSHIP_CONFIG', 'User') -like '*starship.toml') 'prompt config (STARSHIP_CONFIG)' 'dot apply'
 $d = Get-ItemProperty 'HKCU:\Console\%%Startup' -ErrorAction SilentlyContinue
 Check ($d.DelegationTerminal -eq '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}') 'default terminal app' 'just apply'
@@ -44,7 +46,8 @@ Check ($d.DelegationTerminal -eq '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}') 'defa
 Write-Host "`nEditors"
 $vs = "$env:APPDATA\Code\User\settings.json"
 if (Test-Path $vs) {
-  Check (Select-String -Path $vs -SimpleMatch $th.VsTheme -Quiet) "VS Code: $($th.VsTheme)" 'dot editors'
+  $vsTheme = try { (Read-Jsonc $vs).'workbench.colorTheme' } catch { $null }
+  Check ($vsTheme -eq $th.VsTheme) "VS Code: $($th.VsTheme)" 'dot editors'
   Check (Select-String -Path $vs -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'VS Code: Nerd Font (icons in terminal)' 'dot editors'
 }
 $hy = "$env:APPDATA\Hyper\.hyper.js"
