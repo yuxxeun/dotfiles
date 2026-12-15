@@ -1,0 +1,8 @@
+" dotfiles · vim (Git Bash's vim). install.ps1 points ~/.vimrc here.
+" Git for Windows' /etc/vimrc (loaded first) keeps its settings; this only changes what is below.
+
+" No bell. Git's vimrc turns on the visual bell, which flashes the whole screen
+" (reverse video) when the cursor hits an edge or a key does nothing.
+set novisualbell
+set t_vb=
+set belloff=all

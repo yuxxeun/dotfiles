@@ -11,6 +11,7 @@ $files = [ordered]@{
   cmd       = 'shell\cmd.lua'
   'alias-cmd' = 'shell\aliases.doskey'
   mintty    = 'config\minttyrc'
+  vim       = 'config\vimrc'
   vscode    = 'config\vscode.json'
   hyper     = 'config\hyper.json'
   packages  = 'packages\core.txt'

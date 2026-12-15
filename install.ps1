@@ -147,6 +147,9 @@ Backup "$HOME\.bashrc"
 Write-Text "$HOME\.bashrc" ($bashStub.Replace("`r`n", "`n").Replace('__DOT__', $dotFwd))
 Backup "$HOME\.bash_profile"
 Write-Text "$HOME\.bash_profile" "# dotfiles-stub`ntest -f ~/.bashrc && . ~/.bashrc`n"
+# vim (comes with Git Bash): no screen-flashing bell, see config/vimrc
+Backup "$HOME\.vimrc"
+Write-Text "$HOME\.vimrc" "`" dotfiles-stub (written by install.ps1)`nsource $dotFwd/config/vimrc`n"
 $docs = [Environment]::GetFolderPath('MyDocuments')
 foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\WindowsPowerShell\Microsoft.PowerShell_profile.ps1") {
   Backup $p

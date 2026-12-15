@@ -13,7 +13,7 @@ $docs = [Environment]::GetFolderPath('MyDocuments')
 function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 
 # files install.ps1 wrote: put the pre-dotfiles copy back, or remove ours
-$written = @("$HOME\.bashrc", "$HOME\.bash_profile", "$HOME\.minttyrc",
+$written = @("$HOME\.bashrc", "$HOME\.bash_profile", "$HOME\.minttyrc", "$HOME\.vimrc",
              "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\WindowsPowerShell\Microsoft.PowerShell_profile.ps1")
 # files install.ps1 merged settings into: back to the pre-dotfiles copy (the current one is kept as *.before-uninstall)
 $wtDir = @('Microsoft.WindowsTerminal_8wekyb3d8bbwe', 'Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe') | ForEach-Object { "$env:LOCALAPPDATA\Packages\$_\LocalState\settings.json" }

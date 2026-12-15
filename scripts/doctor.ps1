@@ -32,6 +32,7 @@ foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\Windo
   Check ((Test-Path $p) -and (Select-String -Path $p -SimpleMatch $dot -Quiet)) ($p -replace [regex]::Escape($HOME), '~') 'just apply'
 }
 Check (Test-Path ~/.minttyrc) '~/.minttyrc (Git Bash window)' 'just apply'
+Check ((Test-Path ~/.vimrc) -and (Select-String -Path ~/.vimrc -SimpleMatch 'config/vimrc' -Quiet)) '~/.vimrc (vim, no flashing bell)' 'just apply'
 
 Write-Host "`nWindows Terminal"
 $wt = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"

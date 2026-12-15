@@ -149,7 +149,7 @@ Photo logos stay on your machine (`fastfetch/logo.local.txt` is git-ignored).
 
 ```text
 shell/      bashrc, profile.ps1 (PowerShell), cmd.lua + aliases.doskey (cmd)
-config/     themes.json (all colours), starship, Windows Terminal, mintty, VS Code, Hyper, git
+config/     themes.json (all colours), starship, Windows Terminal, mintty, VS Code, Hyper, git, vim
 packages/   core.txt (always), stacks.txt (optional)
 fastfetch/  greeting config, logo and logo tools
 scripts/    what install.ps1 and `dot` run
