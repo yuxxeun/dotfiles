@@ -1,5 +1,5 @@
 {
-  "_comment": "Catppuccin palettes: the one source of colours. Pick with `dot theme <name>` (per machine, config/theme.local).",
+  "_comment": "Colour themes: the one source of colours. Every theme uses Catppuccin's colour names so the prompt and terminals work with any of them; scheme / vscode / vscodeExt name the theme in Windows Terminal and VS Code (Catppuccin when left out). Themes with from: omarchy come from Omarchy (github.com/basecamp/omarchy). Pick with `dot theme <name>` (per machine, config/theme.local).",
   "latte": {
     "name": "Latte", "label": "Latte", "dark": false,
     "rosewater": "#dc8a78", "flamingo": "#dd7878", "pink": "#ea76cb", "mauve": "#8839ef", "red": "#d20f39", "maroon": "#e64553",
@@ -31,5 +31,197 @@
     "blue": "#89b4fa", "lavender": "#b4befe", "text": "#cdd6f4", "subtext1": "#bac2de", "subtext0": "#a6adc8",
     "overlay2": "#9399b2", "overlay1": "#7f849c", "overlay0": "#6c7086", "surface2": "#585b70", "surface1": "#45475a",
     "surface0": "#313244", "base": "#1e1e2e", "mantle": "#181825", "crust": "#11111b"
+  },
+  "rose-pine": {
+    "name": "Rose Pine", "label": "Rosé Pine", "dark": true, "scheme": "Rose Pine", "vscode": "Rosé Pine", "vscodeExt": "mvllow.rose-pine",
+    "rosewater": "#ebbcba", "flamingo": "#ebbcba", "pink": "#ebbcba", "mauve": "#c4a7e7", "red": "#eb6f92", "maroon": "#eb6f92",
+    "peach": "#ebbcba", "yellow": "#f6c177", "green": "#31748f", "teal": "#ebbcba", "sky": "#9ccfd8", "sapphire": "#31748f",
+    "blue": "#9ccfd8", "lavender": "#c4a7e7", "text": "#e0def4", "subtext1": "#e0def4", "subtext0": "#908caa",
+    "overlay2": "#908caa", "overlay1": "#6e6a86", "overlay0": "#6e6a86", "surface2": "#524f67", "surface1": "#403d52",
+    "surface0": "#26233a", "base": "#191724", "mantle": "#1f1d2e", "crust": "#13111c"
+  },
+  "rose-pine-moon": {
+    "name": "Rose Pine Moon", "label": "Rosé Pine Moon", "dark": true, "scheme": "Rose Pine Moon", "vscode": "Rosé Pine Moon", "vscodeExt": "mvllow.rose-pine",
+    "rosewater": "#ea9a97", "flamingo": "#ea9a97", "pink": "#ea9a97", "mauve": "#c4a7e7", "red": "#eb6f92", "maroon": "#eb6f92",
+    "peach": "#ea9a97", "yellow": "#f6c177", "green": "#3e8fb0", "teal": "#ea9a97", "sky": "#9ccfd8", "sapphire": "#3e8fb0",
+    "blue": "#9ccfd8", "lavender": "#c4a7e7", "text": "#e0def4", "subtext1": "#e0def4", "subtext0": "#908caa",
+    "overlay2": "#908caa", "overlay1": "#6e6a86", "overlay0": "#6e6a86", "surface2": "#56526e", "surface1": "#44415a",
+    "surface0": "#393552", "base": "#232136", "mantle": "#2a273f", "crust": "#1b1928"
+  },
+  "rose-pine-dawn": {
+    "name": "Rose Pine Dawn", "label": "Rosé Pine Dawn", "dark": false, "scheme": "Rose Pine Dawn", "vscode": "Rosé Pine Dawn", "vscodeExt": "mvllow.rose-pine",
+    "rosewater": "#d7827e", "flamingo": "#d7827e", "pink": "#d7827e", "mauve": "#907aa9", "red": "#b4637a", "maroon": "#b4637a",
+    "peach": "#d7827e", "yellow": "#ea9d34", "green": "#286983", "teal": "#d7827e", "sky": "#56949f", "sapphire": "#286983",
+    "blue": "#56949f", "lavender": "#907aa9", "text": "#575279", "subtext1": "#575279", "subtext0": "#797593",
+    "overlay2": "#9893a5", "overlay1": "#9893a5", "overlay0": "#9893a5", "surface2": "#cecacd", "surface1": "#dfdad9",
+    "surface0": "#f2e9e1", "base": "#faf4ed", "mantle": "#f2e9e1", "crust": "#e8ded4"
+  },
+  "nord": {
+    "name": "Nord", "label": "Nord", "dark": true, "scheme": "Nord", "vscode": "Nord", "vscodeExt": "arcticicestudio.nord-visual-studio-code",
+    "rosewater": "#d8dee9", "flamingo": "#d08770", "pink": "#b48ead", "mauve": "#b48ead", "red": "#bf616a", "maroon": "#bf616a",
+    "peach": "#d08770", "yellow": "#ebcb8b", "green": "#a3be8c", "teal": "#8fbcbb", "sky": "#88c0d0", "sapphire": "#81a1c1",
+    "blue": "#81a1c1", "lavender": "#88c0d0", "text": "#d8dee9", "subtext1": "#e5e9f0", "subtext0": "#d8dee9",
+    "overlay2": "#7b88a1", "overlay1": "#616e88", "overlay0": "#4c566a", "surface2": "#4c566a", "surface1": "#434c5e",
+    "surface0": "#3b4252", "base": "#2e3440", "mantle": "#292e39", "crust": "#242933"
+  },
+  "everforest": {
+    "name": "Everforest", "label": "Everforest", "dark": true, "scheme": "Everforest Dark", "vscode": "Everforest Dark", "vscodeExt": "sainnhe.everforest",
+    "rosewater": "#d3c6aa", "flamingo": "#e69875", "pink": "#d699b6", "mauve": "#d699b6", "red": "#e67e80", "maroon": "#e67e80",
+    "peach": "#e69875", "yellow": "#dbbc7f", "green": "#a7c080", "teal": "#83c092", "sky": "#7fbbb3", "sapphire": "#7fbbb3",
+    "blue": "#7fbbb3", "lavender": "#d699b6", "text": "#d3c6aa", "subtext1": "#d3c6aa", "subtext0": "#9da9a0",
+    "overlay2": "#9da9a0", "overlay1": "#859289", "overlay0": "#7a8478", "surface2": "#475258", "surface1": "#3d484d",
+    "surface0": "#343f44", "base": "#2d353b", "mantle": "#232a2e", "crust": "#1e2326"
+  },
+  "kanagawa": {
+    "name": "Kanagawa", "label": "Kanagawa", "dark": true, "scheme": "Kanagawa", "vscode": "Kanagawa", "vscodeExt": "qufiwefefwoyn.kanagawa",
+    "rosewater": "#dcd7ba", "flamingo": "#ffa066", "pink": "#d27e99", "mauve": "#957fb8", "red": "#e46876", "maroon": "#ff5d62",
+    "peach": "#ffa066", "yellow": "#e6c384", "green": "#98bb6c", "teal": "#7aa89f", "sky": "#7fb4ca", "sapphire": "#7e9cd8",
+    "blue": "#7e9cd8", "lavender": "#938aa9", "text": "#dcd7ba", "subtext1": "#c8c093", "subtext0": "#c8c093",
+    "overlay2": "#938aa9", "overlay1": "#727169", "overlay0": "#54546d", "surface2": "#54546d", "surface1": "#363646",
+    "surface0": "#2a2a37", "base": "#1f1f28", "mantle": "#16161d", "crust": "#16161d"
+  },
+  "tokyonight": {
+    "name": "Tokyo Night", "label": "Tokyo Night", "dark": true, "scheme": "Tokyo Night Storm", "vscode": "Tokyo Night Storm", "vscodeExt": "enkia.tokyo-night",
+    "rosewater": "#c0caf5", "flamingo": "#ff9e64", "pink": "#bb9af7", "mauve": "#bb9af7", "red": "#f7768e", "maroon": "#f7768e",
+    "peach": "#ff9e64", "yellow": "#e0af68", "green": "#9ece6a", "teal": "#73daca", "sky": "#7dcfff", "sapphire": "#2ac3de",
+    "blue": "#7aa2f7", "lavender": "#9d7cd8", "text": "#c0caf5", "subtext1": "#a9b1d6", "subtext0": "#a9b1d6",
+    "overlay2": "#737aa2", "overlay1": "#737aa2", "overlay0": "#565f89", "surface2": "#545c7e", "surface1": "#414868",
+    "surface0": "#292e42", "base": "#24283b", "mantle": "#1f2335", "crust": "#1b1e2d"
+  },
+  "anduril-bluechip": {
+    "name": "Anduril Bluechip", "label": "Anduril Bluechip", "dark": true, "scheme": "Anduril Bluechip", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#3d7bff", "flamingo": "#f05d6b", "pink": "#ababde", "mauve": "#8f8fc4", "red": "#d8414f", "maroon": "#f05d6b",
+    "peach": "#d08a55", "yellow": "#ba9f80", "green": "#8fa67a", "teal": "#3fa9d6", "sky": "#6fc6ec", "sapphire": "#3fa9d6",
+    "blue": "#3d7bff", "lavender": "#7aa5ff", "text": "#d6d4cd", "subtext1": "#e4e2dc", "subtext0": "#aeadab", "overlay2": "#989897",
+    "overlay1": "#77787a", "overlay0": "#626466", "surface2": "#4d4f52", "surface1": "#12254d", "surface0": "#1a1c1e", "base": "#0a0b0c",
+    "mantle": "#060707", "crust": "#020202"
+  },
+  "ethereal": {
+    "name": "Ethereal", "label": "Ethereal", "dark": true, "scheme": "Ethereal", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#7d82d9", "flamingo": "#faaaa9", "pink": "#ead7e7", "mauve": "#c89dc1", "red": "#ed5b5a", "maroon": "#faaaa9",
+    "peach": "#eb8b54", "yellow": "#e9bb4f", "green": "#92a593", "teal": "#a3bfd1", "sky": "#dfeaf0", "sapphire": "#a3bfd1",
+    "blue": "#7d82d9", "lavender": "#c2c4f0", "text": "#ffcead", "subtext1": "#c9b8a6", "subtext0": "#9b9aae", "overlay2": "#898fb1",
+    "overlay1": "#6d7db6", "overlay0": "#6d7db6", "surface2": "#6d7db6", "surface1": "#252e56", "surface0": "#131a3a", "base": "#060b1e",
+    "mantle": "#040816", "crust": "#030610"
+  },
+  "flexoki-light": {
+    "name": "Flexoki Light", "label": "Flexoki Light", "dark": false, "scheme": "Flexoki Light", "vscode": "flexoki-light", "vscodeExt": "shadesOfBuntu.flexoki-light", "from": "omarchy",
+    "rosewater": "#205ea6", "flamingo": "#d14d41", "pink": "#ce5d97", "mauve": "#ce5d97", "red": "#d14d41", "maroon": "#d14d41",
+    "peach": "#d0772b", "yellow": "#d0a215", "green": "#879a39", "teal": "#3aa99f", "sky": "#3aa99f", "sapphire": "#3aa99f",
+    "blue": "#205ea6", "lavender": "#4385be", "text": "#100f0f", "subtext1": "#403e3c", "subtext0": "#64625e", "overlay2": "#72706c",
+    "overlay1": "#878580", "overlay0": "#9f9d96", "surface2": "#b7b5ac", "surface1": "#cecdc3", "surface0": "#e6e4d9", "base": "#fffcf0",
+    "mantle": "#f2efe4", "crust": "#e5e2d8"
+  },
+  "gruvbox": {
+    "name": "Gruvbox", "label": "Gruvbox", "dark": true, "scheme": "Gruvbox", "vscode": "Gruvbox Dark Medium", "vscodeExt": "jdinhlife.gruvbox", "from": "omarchy",
+    "rosewater": "#7daea3", "flamingo": "#ea6962", "pink": "#d3869b", "mauve": "#d3869b", "red": "#ea6962", "maroon": "#ea6962",
+    "peach": "#e1875c", "yellow": "#d8a657", "green": "#a9b665", "teal": "#89b482", "sky": "#89b482", "sapphire": "#89b482",
+    "blue": "#7daea3", "lavender": "#7daea3", "text": "#d4be98", "subtext1": "#bdae93", "subtext0": "#9c8e7c", "overlay2": "#908272",
+    "overlay1": "#7c6f64", "overlay0": "#71665c", "surface2": "#665c54", "surface1": "#504945", "surface0": "#3c3836", "base": "#282828",
+    "mantle": "#1e1e1e", "crust": "#161616"
+  },
+  "hackerman": {
+    "name": "Hackerman", "label": "Hackerman", "dark": true, "scheme": "Hackerman", "vscode": "Hackerman", "vscodeExt": "Bjarne.hackerman-omarchy", "from": "omarchy",
+    "rosewater": "#82fb9c", "flamingo": "#85ff9d", "pink": "#cddbf4", "mauve": "#86a7df", "red": "#50f872", "maroon": "#85ff9d",
+    "peach": "#50f7a3", "yellow": "#50f7d4", "green": "#4fe88f", "teal": "#7cf8f7", "sky": "#d1fffe", "sapphire": "#7cf8f7",
+    "blue": "#829dd4", "lavender": "#c4d2ed", "text": "#ddf7ff", "subtext1": "#b5c5db", "subtext0": "#909ab8", "overlay2": "#8088aa",
+    "overlay1": "#6a6e95", "overlay0": "#4c5172", "surface2": "#2d3450", "surface1": "#1f253a", "surface0": "#151828", "base": "#0b0c16",
+    "mantle": "#080910", "crust": "#06060c"
+  },
+  "jade-horse": {
+    "name": "Jade Horse", "label": "Jade Horse", "dark": true, "scheme": "Jade Horse", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#8bcbb1", "flamingo": "#e6a6aa", "pink": "#cfbce0", "mauve": "#b7a1c8", "red": "#d88d91", "maroon": "#e6a6aa",
+    "peach": "#d2ab8d", "yellow": "#c5cc91", "green": "#8bcbb1", "teal": "#86c7c5", "sky": "#a2dcda", "sapphire": "#86c7c5",
+    "blue": "#96b7d0", "lavender": "#b0cde3", "text": "#dfede5", "subtext1": "#bed6c9", "subtext0": "#a8c2b4", "overlay2": "#9eb9ac",
+    "overlay1": "#91ad9f", "overlay0": "#7a9a8d", "surface2": "#64887b", "surface1": "#2b5147", "surface0": "#203b31", "base": "#142620",
+    "mantle": "#0f1e19", "crust": "#0a1713"
+  },
+  "last-horizon": {
+    "name": "Last Horizon", "label": "Last Horizon", "dark": true, "scheme": "Last Horizon", "vscode": "Ship at Sea", "vscodeExt": "rikkarth.ship-at-sea", "from": "omarchy",
+    "rosewater": "#b59790", "flamingo": "#c38b7b", "pink": "#c4d8e2", "mauve": "#c4d8e2", "red": "#c38b7b", "maroon": "#c38b7b",
+    "peach": "#6b5e73", "yellow": "#6b5e73", "green": "#87a9b0", "teal": "#a5a0b6", "sky": "#a5a0b6", "sapphire": "#a5a0b6",
+    "blue": "#b59790", "lavender": "#b59790", "text": "#fafcfb", "subtext1": "#cfd3cd", "subtext0": "#94908f", "overlay2": "#7c7676",
+    "overlay1": "#584e51", "overlay0": "#584e51", "surface2": "#584e51", "surface1": "#584e51", "surface0": "#0c0b0c", "base": "#0c0b0c",
+    "mantle": "#090809", "crust": "#060606"
+  },
+  "lumon": {
+    "name": "Lumon", "label": "Lumon", "dark": true, "scheme": "Lumon", "vscode": "Lumon", "vscodeExt": "oldjobobo.lumon-theme", "from": "omarchy",
+    "rosewater": "#8bc9eb", "flamingo": "#73a6cb", "pink": "#b1d8ee", "mauve": "#8bc9eb", "red": "#4d86b0", "maroon": "#73a6cb",
+    "peach": "#8bc9eb", "yellow": "#6fa4c9", "green": "#5e95bc", "teal": "#b4e4f6", "sky": "#d1eef8", "sapphire": "#b4e4f6",
+    "blue": "#6fb8e3", "lavender": "#f2fcff", "text": "#d6e2ee", "subtext1": "#d6e2ee", "subtext0": "#92b4cf", "overlay2": "#76a2c3",
+    "overlay1": "#4d86b0", "overlay0": "#3e6788", "surface2": "#304860", "surface1": "#243d56", "surface0": "#1b2d40", "base": "#16242d",
+    "mantle": "#101b21", "crust": "#0b1216"
+  },
+  "lupine": {
+    "name": "Lupine", "label": "Lupine", "dark": false, "scheme": "Lupine", "vscode": "Catppuccin Latte", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#3264eb", "flamingo": "#f930fb", "pink": "#b363ff", "mauve": "#8a4ad7", "red": "#c900c4", "maroon": "#f930fb",
+    "peach": "#026fde", "yellow": "#026fde", "green": "#4a2fd0", "teal": "#0c67de", "sky": "#3986ff", "sapphire": "#0c67de",
+    "blue": "#3264eb", "lavender": "#5482ff", "text": "#212121", "subtext1": "#424242", "subtext0": "#5c5c5c", "overlay2": "#666666",
+    "overlay1": "#757575", "overlay0": "#8a8a8a", "surface2": "#9e9e9e", "surface1": "#d0d0d0", "surface0": "#f5f5f5", "base": "#fafafa",
+    "mantle": "#ececec", "crust": "#dedede"
+  },
+  "matte-black": {
+    "name": "Matte Black", "label": "Matte Black", "dark": true, "scheme": "Matte Black", "vscode": "Matte Black", "vscodeExt": "TahaYVR.matteblack", "from": "omarchy",
+    "rosewater": "#e68e0d", "flamingo": "#b91c1c", "pink": "#b91c1c", "mauve": "#d35f5f", "red": "#d35f5f", "maroon": "#b91c1c",
+    "peach": "#c63d3d", "yellow": "#b91c1c", "green": "#ffc107", "teal": "#bebebe", "sky": "#eaeaea", "sapphire": "#bebebe",
+    "blue": "#e68e0d", "lavender": "#f59e0b", "text": "#bebebe", "subtext1": "#8a8a8d", "subtext0": "#707071", "overlay2": "#656566",
+    "overlay1": "#555555", "overlay0": "#444444", "surface2": "#333333", "surface1": "#2a2a2a", "surface0": "#1e1e1e", "base": "#121212",
+    "mantle": "#0d0d0d", "crust": "#090909"
+  },
+  "miasma": {
+    "name": "Miasma", "label": "Miasma", "dark": true, "scheme": "Miasma", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#78824b", "flamingo": "#685742", "pink": "#bb7744", "mauve": "#bb7744", "red": "#685742", "maroon": "#685742",
+    "peach": "#8d6242", "yellow": "#b36d43", "green": "#5f875f", "teal": "#c9a554", "sky": "#c9a554", "sapphire": "#c9a554",
+    "blue": "#78824b", "lavender": "#78824b", "text": "#c2c2b0", "subtext1": "#8a8a7e", "subtext0": "#70706a", "overlay2": "#656561",
+    "overlay1": "#555555", "overlay0": "#5e5e5e", "surface2": "#666666", "surface1": "#383838", "surface0": "#2c2c2c", "base": "#222222",
+    "mantle": "#191919", "crust": "#121212"
+  },
+  "retro-82": {
+    "name": "Retro '82", "label": "Retro '82", "dark": true, "scheme": "Retro '82", "vscode": "Retro '82", "vscodeExt": "oldjobobo.retro-82-theme", "from": "omarchy",
+    "rosewater": "#faa968", "flamingo": "#f85525", "pink": "#3f8f8a", "mauve": "#3f8f8a", "red": "#f85525", "maroon": "#f85525",
+    "peach": "#faa968", "yellow": "#e97b3c", "green": "#028391", "teal": "#8cbfb8", "sky": "#8cbfb8", "sapphire": "#8cbfb8",
+    "blue": "#3f8f8a", "lavender": "#faa968", "text": "#f6dcac", "subtext1": "#a7c9c6", "subtext0": "#73aca8", "overlay2": "#5ea09c",
+    "overlay1": "#3f8f8a", "overlay0": "#347d81", "surface2": "#2a6b78", "surface1": "#134e5a", "surface0": "#0a2540", "base": "#05182e",
+    "mantle": "#031222", "crust": "#020c17"
+  },
+  "ristretto": {
+    "name": "Ristretto", "label": "Ristretto", "dark": true, "scheme": "Ristretto", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#f38d70", "flamingo": "#ff8297", "pink": "#bebffd", "mauve": "#a8a9eb", "red": "#fd6883", "maroon": "#ff8297",
+    "peach": "#fb9a77", "yellow": "#f9cc6c", "green": "#adda78", "teal": "#85dacc", "sky": "#9bf1e1", "sapphire": "#85dacc",
+    "blue": "#f38d70", "lavender": "#f8a788", "text": "#e6d9db", "subtext1": "#c3b7b8", "subtext0": "#9a9091", "overlay2": "#8a8081",
+    "overlay1": "#72696a", "overlay0": "#72696a", "surface2": "#72696a", "surface1": "#403e41", "surface0": "#3d2f2a", "base": "#2c2525",
+    "mantle": "#211b1b", "crust": "#181414"
+  },
+  "solitude": {
+    "name": "Solitude", "label": "Solitude", "dark": true, "scheme": "Solitude", "vscode": "Noctokai", "vscodeExt": "farigab.noctokai-theme", "from": "omarchy",
+    "rosewater": "#798186", "flamingo": "#de6145", "pink": "#9a9a9a", "mauve": "#aeaeae", "red": "#565d60", "maroon": "#de6145",
+    "peach": "#c9c2b4", "yellow": "#d9dbdc", "green": "#9fa5a9", "teal": "#707070", "sky": "#707070", "sapphire": "#707070",
+    "blue": "#798186", "lavender": "#5d6367", "text": "#cacccc", "subtext1": "#cbc2be", "subtext0": "#8b888a", "overlay2": "#717174",
+    "overlay1": "#4b4e55", "overlay0": "#4b4e55", "surface2": "#4b4e55", "surface1": "#343d41", "surface0": "#101315", "base": "#101315",
+    "mantle": "#0c0e10", "crust": "#080a0b"
+  },
+  "starship": {
+    "name": "Starship", "label": "Starship", "dark": true, "scheme": "Starship", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#ff9f0a", "flamingo": "#ff8373", "pink": "#ffb3c1", "mauve": "#ff8fa3", "red": "#ff5f4a", "maroon": "#ff8373",
+    "peach": "#ff6a3d", "yellow": "#ffc27a", "green": "#ff9f0a", "teal": "#a6dcef", "sky": "#cdeefa", "sapphire": "#a6dcef",
+    "blue": "#8fb8de", "lavender": "#b5d0ea", "text": "#f5f5f7", "subtext1": "#fbfbfd", "subtext0": "#cacacd", "overlay2": "#b6b6ba",
+    "overlay1": "#98989d", "overlay0": "#939398", "surface2": "#8e8e93", "surface1": "#3a3a3c", "surface0": "#2c2c2e", "base": "#1c1c1e",
+    "mantle": "#161618", "crust": "#0e0e10"
+  },
+  "vantablack": {
+    "name": "Vantablack", "label": "Vantablack", "dark": true, "scheme": "Vantablack", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#8d8d8d", "flamingo": "#a4a4a4", "pink": "#9b9b9b", "mauve": "#9b9b9b", "red": "#a4a4a4", "maroon": "#a4a4a4",
+    "peach": "#b9b9b9", "yellow": "#cecece", "green": "#b6b6b6", "teal": "#b0b0b0", "sky": "#b0b0b0", "sapphire": "#b0b0b0",
+    "blue": "#8d8d8d", "lavender": "#8d8d8d", "text": "#ffffff", "subtext1": "#ececec", "subtext0": "#9e9e9e", "overlay2": "#7f7f7f",
+    "overlay1": "#505050", "overlay0": "#656565", "surface2": "#7a7a7a", "surface1": "#1a1a1a", "surface0": "#1a1a1a", "base": "#000000",
+    "mantle": "#090909", "crust": "#070707"
+  },
+  "white": {
+    "name": "White", "label": "White", "dark": false, "scheme": "White", "vscode": "Catppuccin Latte", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",
+    "rosewater": "#6e6e6e", "flamingo": "#2a2a2a", "pink": "#2e2e2e", "mauve": "#2e2e2e", "red": "#2a2a2a", "maroon": "#2a2a2a",
+    "peach": "#4a4a4a", "yellow": "#4a4a4a", "green": "#3a3a3a", "teal": "#3e3e3e", "sky": "#3e3e3e", "sapphire": "#3e3e3e",
+    "blue": "#1a1a1a", "lavender": "#1a1a1a", "text": "#000000", "subtext1": "#000000", "subtext0": "#606060", "overlay2": "#868686",
+    "overlay1": "#c0c0c0", "overlay0": "#a0a0a0", "surface2": "#808080", "surface1": "#c0c0c0", "surface0": "#c0c0c0", "base": "#ffffff",
+    "mantle": "#f5f5f5", "crust": "#e8e8e8"
   }
 }

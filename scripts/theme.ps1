@@ -1,7 +1,7 @@
 <#
-  Colour theme (Catppuccin flavour), per machine. Colours come from config/themes.json only.
+  Colour theme, per machine: Catppuccin flavours, Rose Pine, Nord, Everforest, Kanagawa, Tokyo Night. Colours come from config/themes.json only.
     theme.ps1              list the flavours, current one marked
-    theme.ps1 frappe       pick one (written to config/theme.local; `dot theme` then re-applies)
+    theme.ps1 nord         pick one (written to config/theme.local; `dot theme` then re-applies)
     theme.ps1 -Get         the current theme as an object (used by install.ps1, console.ps1, editors.ps1)
     theme.ps1 -Starship    write the prompt config with the current palette (the shells call this
                            when config/starship.toml is newer than the generated copy)
@@ -21,7 +21,11 @@ function Get-Theme {
   $black, $white, $bBlack, $bWhite = if ($p.dark) { $p.surface1, $p.subtext1, $p.surface2, $p.subtext0 } else { $p.subtext1, $p.surface2, $p.subtext0, $p.surface1 }
   [pscustomobject]@{
     Key = $k; Name = $p.name; Label = $p.label; Dark = [bool]$p.dark; P = $p
-    Scheme = "Catppuccin $($p.name)"
+    Catppuccin = -not $p.scheme
+    Scheme = $(if ($p.scheme) { $p.scheme } else { "Catppuccin $($p.name)" })   # name in Windows Terminal
+    VsTheme = $(if ($p.vscode) { $p.vscode } else { "Catppuccin $($p.label)" })  # name in VS Code
+    VsExt = $(if ($p.vscodeExt) { $p.vscodeExt } else { 'Catppuccin.catppuccin-vsc' })
+    AllSchemes = @($keys | ForEach-Object { if ($all.$_.scheme) { $all.$_.scheme } else { "Catppuccin $($all.$_.name)" } })
     Ansi = @($black, $p.red, $p.green, $p.yellow, $p.blue, $p.mauve, $p.teal, $white,
              $bBlack, $p.red, $p.green, $p.yellow, $p.blue, $p.mauve, $p.teal, $bWhite)
   }
@@ -45,7 +49,7 @@ if ($Name) {
   $Name = $Name.ToLower().Replace([string][char]0xE9, 'e')   # frappé -> frappe
   if ($keys -notcontains $Name) { Write-Host "  Pick one of: $($keys -join ', ')" -ForegroundColor Red; exit 1 }
   Set-Content $local $Name
-  Write-Host "Theme: Catppuccin $($all.$Name.label)" -ForegroundColor Magenta
+  Write-Host "Theme: $($all.$Name.label)" -ForegroundColor Magenta
   return
 }
 
@@ -54,9 +58,15 @@ $cur = (Get-Theme).Key
 $esc = [char]27
 function Swatch($hex) { $r = [Convert]::ToInt32($hex.Substring(1, 2), 16); $g = [Convert]::ToInt32($hex.Substring(3, 2), 16); $b = [Convert]::ToInt32($hex.Substring(5, 2), 16); "$esc[48;2;$r;$g;${b}m  $esc[0m" }
 Write-Host "`nThemes  (dot theme <name>)" -ForegroundColor Magenta
-foreach ($k in $keys) {
-  $p = $all.$k
-  $mark = if ($k -eq $cur) { '>' } else { ' ' }
-  $sw = ($p.base, $p.surface1, $p.text, $p.red, $p.peach, $p.yellow, $p.green, $p.teal, $p.blue, $p.mauve | ForEach-Object { Swatch $_ }) -join ''
-  Write-Host ("  {0} {1,-10} {2}  {3}" -f $mark, $k, $sw, $(if ($p.dark) { 'dark' } else { 'light' }))
+$moon = [char]::ConvertFromUtf32(0xF0594); $sun = [char]::ConvertFromUtf32(0xF0599)   # nf-md weather-night / weather-sunny
+foreach ($group in @(@{ Dark = $true; Title = "$moon  Gelap (dark)" }, @{ Dark = $false; Title = "$sun  Terang (light)" })) {
+  Write-Host "`n  $($group.Title)" -ForegroundColor $(if ($group.Dark) { 'Blue' } else { 'Yellow' })
+  foreach ($k in $keys | Where-Object { [bool]$all.$_.dark -eq $group.Dark }) {
+    $p = $all.$k
+    $mark = if ($k -eq $cur) { '>' } else { ' ' }
+    $sw = ($p.base, $p.surface1, $p.text, $p.red, $p.peach, $p.yellow, $p.green, $p.teal, $p.blue, $p.mauve | ForEach-Object { Swatch $_ }) -join ''
+    $label = if ($p.scheme) { $p.label } else { "Catppuccin $($p.label)" }
+    if ($p.from) { $label += "  ($($p.from))" }
+    Write-Host ("  {0} {1,-17} {2}  {3}" -f $mark, $k, $sw, $label)
+  }
 }

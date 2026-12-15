@@ -243,8 +243,8 @@ if (-not $SkipTerminal) {
 
     $cfg = Get-Content "$Dot\config\terminal.json" -Raw | ConvertFrom-Json
     $cfg.PSObject.Properties.Remove('_comment')
-    Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -notlike 'Catppuccin *' }) + (Get-WtScheme $Theme))
-    Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -notlike 'Catppuccin *' -and $_.name -ne 'Mocha' }) + (Get-WtTheme $Theme))
+    Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $Theme.AllSchemes -notcontains $_.name }) + (Get-WtScheme $Theme))
+    Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $Theme.AllSchemes -notcontains $_.name -and $_.name -ne 'Mocha' }) + (Get-WtTheme $Theme))
     Set-Prop $cfg.global 'theme' $Theme.Scheme
     Set-Prop $cfg.profileDefaults 'colorScheme' $Theme.Scheme
     $cfg.profileDefaults.font.size = $FontPt

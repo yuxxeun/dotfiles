@@ -15,10 +15,11 @@ function Read-Jsonc($path) {
 }
 
 $want = Get-Content "$dot\config\vscode.json" -Raw | ConvertFrom-Json
-# colours from the current dot theme: Catppuccin theme + icons of that flavour, terminal colours to match
+# colours from the current dot theme: its VS Code theme, Catppuccin icons, terminal colours to match
 $th = & "$PSScriptRoot\theme.ps1" -Get
-$want | Add-Member 'workbench.colorTheme' "Catppuccin $($th.Label)" -Force
-$want | Add-Member 'workbench.iconTheme' "catppuccin-$($th.Key)" -Force
+$want | Add-Member 'workbench.colorTheme' $th.VsTheme -Force
+$icons = if ($th.Catppuccin) { "catppuccin-$($th.Key)" } elseif ($th.Dark) { 'catppuccin-mocha' } else { 'catppuccin-latte' }
+$want | Add-Member 'workbench.iconTheme' $icons -Force
 $term = [ordered]@{ 'terminal.background' = $th.P.base; 'terminal.foreground' = $th.P.text; 'terminalCursor.foreground' = $th.P.rosewater; 'terminal.selectionBackground' = "$($th.P.surface2)99" }
 $an = 'Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'
 for ($i = 0; $i -lt 8; $i++) { $term["terminal.ansi$($an[$i])"] = $th.Ansi[$i]; $term["terminal.ansiBright$($an[$i])"] = $th.Ansi[$i + 8] }
@@ -45,12 +46,18 @@ foreach ($e in $editors) {
   New-Item -ItemType Directory -Force $e.dir | Out-Null
   [IO.File]::WriteAllText($file, ($s | ConvertTo-Json -Depth 32), $utf8)
   if (Get-Command $e.cli -ErrorAction SilentlyContinue) {
-    foreach ($x in 'Catppuccin.catppuccin-vsc', 'Catppuccin.catppuccin-vsc-icons') { & $e.cli --install-extension $x 2>&1 | Out-Null }
-    Say "$($e.name): Catppuccin $($th.Label) theme + icons, fonts, indentation"
-  } else { Say "$($e.name): settings applied (install the Catppuccin extension yourself)" }
+    # `code` prints Node warnings on stderr; under 'Stop' PowerShell 5.1 would treat them as fatal
+    $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    foreach ($x in @($th.VsExt, 'Catppuccin.catppuccin-vsc-icons') | Select-Object -Unique) {
+      & $e.cli --install-extension $x 2>&1 | Out-Null
+      if ($LASTEXITCODE) { Write-Host "  ! $($e.name): extension $x tidak bisa dipasang" -ForegroundColor Yellow }
+    }
+    $ErrorActionPreference = $eap
+    Say "$($e.name): $($th.VsTheme) theme + icons, fonts, indentation"
+  } else { Say "$($e.name): settings applied (install the $($th.VsExt) extension yourself)" }
 }
 
-# Hyper: the @catppuccin/hyper plugin gives the colours; set the Nerd Font and spacing.
+# Hyper: theme colours (Catppuccin via its plugin, others directly), Nerd Font, spacing, window size.
 $hyper = @("$env:APPDATA\Hyper\.hyper.js", "$HOME\.hyper.js") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($hyper) {
   $t = [IO.File]::ReadAllText($hyper)
@@ -65,12 +72,29 @@ if ($hyper) {
   $win = "hyperWindowSize: {`n            width: $($fit.Width),`n            height: $($fit.Height),`n            startX: $($fit.X),`n            startY: $($fit.Y)`n        },"
   if ($t -match 'hyperWindowSize\s*:\s*\{') { $t = [regex]::Replace($t, 'hyperWindowSize\s*:\s*\{[^}]*\},?', { param($m) $win }) }
   else { $t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        $win" }, 'None') }
-  if ($t -notmatch 'hyper-window-size') { $t = $t -replace '(plugins:\s*\[)', '$1"hyper-window-size", ' }
-  # flavour for the @catppuccin/hyper plugin
-  if ($t -match '(?m)^\s*theme\s*:') { $t = [regex]::Replace($t, '(?m)^(\s*theme\s*:\s*)[^\r\n]*', { param($m) $m.Groups[1].Value + "'catppuccin-$($th.Key)'," }) }
-  else { $t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        theme: 'catppuccin-$($th.Key)'," }, 'None') }
-  if ($t -notmatch '@catppuccin/hyper') { $t = $t -replace '(plugins:\s*\[)', '$1"@catppuccin/hyper", ' }
+  if ($t -notmatch 'hyper-window-size') { $t = $t -replace '(?m)^(\s*plugins:\s*\[)', '$1"hyper-window-size", ' }
+  function Set-HyperKey($name, $value) {   # replace `name: ...,` in the config, or add it at the top
+    if ($t -match "(?m)^\s*$($name)\s*:") { $script:t = [regex]::Replace($t, "(?m)^(\s*$($name)\s*:\s*)[^\r\n]*", { param($m) $m.Groups[1].Value + "$value," }) }
+    else { $script:t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        ${name}: $value," }, 'None') }
+  }
+  $t = [regex]::Replace($t, '(localPlugins:\s*\[)[^\]]*@catppuccin/hyper[^\]]*\]', '$1]')   # put there by mistake before
+  if ($th.Catppuccin) {
+    # the @catppuccin/hyper plugin paints the window in the chosen flavour
+    Set-HyperKey 'theme' "'catppuccin-$($th.Key)'"
+    if ($t -notmatch '@catppuccin/hyper') { $t = $t -replace '(?m)^(\s*plugins:\s*\[)', '$1"@catppuccin/hyper", ' }
+  } else {
+    # other themes: no plugin (it would paint Catppuccin over them), colours straight from the palette
+    $t = [regex]::Replace($t, '"@catppuccin/hyper[^"]*"\s*,?\s*', '')
+    $c = $th.P; $a = $th.Ansi
+    Set-HyperKey 'backgroundColor' "'$($c.base)'"; Set-HyperKey 'foregroundColor' "'$($c.text)'"
+    Set-HyperKey 'cursorColor' "'$($c.rosewater)'"; Set-HyperKey 'selectionColor' "'$($c.surface2)99'"; Set-HyperKey 'borderColor' "'$($c.crust)'"
+    $n = 'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'
+    $cols = (0..7 | ForEach-Object { "            $($n[$_]): '$($a[$_])'," }) + (0..7 | ForEach-Object { "            light$($n[$_].Substring(0, 1).ToUpper())$($n[$_].Substring(1)): '$($a[$_ + 8])'," })
+    $block = "colors: {`n" + ($cols -join "`n") + "`n        },"
+    if ($t -match 'colors\s*:\s*\{') { $t = [regex]::Replace($t, 'colors\s*:\s*\{[^}]*\},?', { param($m) $block }) }
+    else { $t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        $block" }, 'None') }
+  }
   Backup $hyper
   [IO.File]::WriteAllText($hyper, $t, $utf8)
-  Say "Hyper: Catppuccin $($th.Label) + Nerd Font ($([math]::Round($pt * 4 / 3)) px = $pt pt), window $($fit.Width)x$($fit.Height)"
+  Say "Hyper: $($th.Label) + Nerd Font ($([math]::Round($pt * 4 / 3)) px = $pt pt), window $($fit.Width)x$($fit.Height)"
 }

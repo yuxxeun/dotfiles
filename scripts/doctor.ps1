@@ -44,7 +44,7 @@ Check ($d.DelegationTerminal -eq '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}') 'defa
 Write-Host "`nEditors"
 $vs = "$env:APPDATA\Code\User\settings.json"
 if (Test-Path $vs) {
-  Check (Select-String -Path $vs -SimpleMatch "Catppuccin $($th.Label)" -Quiet) "VS Code: Catppuccin $($th.Label)" 'dot editors'
+  Check (Select-String -Path $vs -SimpleMatch $th.VsTheme -Quiet) "VS Code: $($th.VsTheme)" 'dot editors'
   Check (Select-String -Path $vs -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'VS Code: Nerd Font (icons in terminal)' 'dot editors'
 }
 $hy = "$env:APPDATA\Hyper\.hyper.js"

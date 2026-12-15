@@ -74,27 +74,28 @@ jobs:
       - name: Clink loads the cmd script in a real cmd window
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'   # Actions runs pwsh with 'Stop'; report instead of dying
+          . .\scripts\lib.ps1
+          $c = Find-Clink
+          $scripts = if ($c) { ((& $c info 2>&1 | Select-String '^scripts') -replace '\s+', ' ') } else { 'none' }
+          "::notice::clink=$c; $scripts"
           $log = "$env:LOCALAPPDATA\clink\clink.log"
-          Remove-Item $log -ErrorAction SilentlyContinue
+          function Get-Loaded { if (Test-Path $log) { @(Get-Content $log | Where-Object { $_ -match 'Loaded \d+ Lua scripts' }) } else { @() } }
+          $before = (Get-Loaded).Count   # each new cmd window adds one "Loaded N Lua scripts" line
           $p = Start-Process cmd.exe -ArgumentList '/k', 'rem' -PassThru
-          for ($i = 0; $i -lt 30 -and -not (Select-String -Path $log -Pattern 'Loaded \d+ Lua scripts' -Quiet -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          for ($i = 0; $i -lt 30 -and (Get-Loaded).Count -le $before; $i++) { Start-Sleep 1 }
           Stop-Process -Id $p.Id -ErrorAction SilentlyContinue
-          $line = Select-String -Path $log -Pattern 'Loaded \d+ Lua scripts' -ErrorAction SilentlyContinue | Select-Object -First 1
-          "clink: $line"
-          if (-not $line) { "::warning::no Clink log (no console on this runner?)"; exit 0 }
-          if ($line -match 'Loaded 0 Lua') {
-            . .\scripts\lib.ps1
-            $c = Find-Clink
-            $scripts = if ($c) { (& $c info 2>&1 | Select-String '^scripts') -replace '\s+', ' ' } else { 'clink.bat not found' }
-            "::error::Clink loaded 0 scripts. clink=$c; $scripts"
-            exit 1
-          }
-
+          $line = "$(Get-Loaded | Select-Object -Skip $before -First 1)"
+          if (-not $line) { "::warning::no Clink log (no console on this runner?) - skipped"; exit 0 }
+          "::notice::$line"
+          if ($line -match 'Loaded 0 Lua') { "::error::Clink loaded 0 scripts"; exit 1 }
+          exit 0
       - name: Prompt renders with every theme
         shell: pwsh
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-          foreach ($t in 'latte', 'frappe', 'macchiato', 'mocha') {
+          $themes = ([IO.File]::ReadAllText("$PWD\config\themes.json") | ConvertFrom-Json).PSObject.Properties.Name | Where-Object { $_ -notlike '_*' }
+          foreach ($t in $themes) {
             .\scripts\theme.ps1 $t | Out-Null
             .\scripts\theme.ps1 -Starship
             $env:STARSHIP_CONFIG = "$env:LOCALAPPDATA\dotfiles\starship.toml"

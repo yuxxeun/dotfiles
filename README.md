@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml)
 
-My Windows terminal setup. Catppuccin (any flavour), JetBrains Mono Nerd Font, a Starship prompt and a
+My Windows terminal setup. A calm colour theme of your choice, JetBrains Mono Nerd Font, a Starship prompt and a
 fastfetch greeting, the same in Windows Terminal, Git Bash, PowerShell, cmd and VS Code.
 
 ![preview](img/preview.png)
@@ -51,7 +51,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot update` | pull the latest version and apply it |
 | `dot apply` | apply your edits (or after moving the folder) |
 | `dot doctor` | check that everything is in place |
-| `dot theme mocha` | colours: `latte`, `frappe`, `macchiato` or `mocha` (`dot theme` shows them) |
+| `dot theme nord` | switch the colour theme: 28 to pick from, dark and light (`dot theme` shows them) |
 | `dot upgrade` | update the managed apps with winget |
 | `dot clean` | free disk space: package caches, old temp files, Recycle Bin (asks first) |
 | `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, ... |
@@ -89,8 +89,48 @@ dot identity                                                       # list, and w
 
 ## Customize
 
-**Theme.** `dot theme frappe` recolours every terminal, VS Code and the prompt at once. The colours live in
-[`config/themes.json`](config/themes.json) only; the flavour is per machine. The pixel-cat logo keeps its own colours.
+**Theme.** `dot theme <name>` recolours every terminal, VS Code, Hyper and the prompt at once. 28 themes;
+`dot theme` lists them in two groups, dark and light, with a colour swatch each.
+
+**Dark base**
+
+| Theme | Feel |
+|---|---|
+| `mocha` `macchiato` `frappe` | Catppuccin: soft pastels, darkest to lightest |
+| `rose-pine` `rose-pine-moon` | Rosé Pine: muted rose and pine, night and dusk |
+| `nord` | cool arctic blues |
+| `everforest` | warm, low-contrast forest greens |
+| `kanagawa` | ink-wash Japanese tones |
+| `tokyonight` | deep blue night, gentle neon |
+| `gruvbox` | retro warm browns and yellows |
+| `ristretto` | coffee-dark with warm fruit colours |
+| `jade-horse` | soft jade greens |
+| `lumon` | calm, all-blue office |
+| `ethereal` | navy night with peach text |
+| `retro-82` | 80s navy and sunset orange |
+| `miasma` | dim olive and amber |
+| `last-horizon` | dusky mauve and steel |
+| `solitude` | quiet greys |
+| `anduril-bluechip` | near-black with electric blue |
+| `starship` | graphite with orange |
+| `matte-black` | black with amber and red |
+| `hackerman` | neon greens on black |
+| `vantablack` | pure black, greys only |
+
+**Light base**
+
+| Theme | Feel |
+|---|---|
+| `latte` | Catppuccin pastels on white |
+| `rose-pine-dawn` | Rosé Pine on warm paper |
+| `flexoki-light` | ink on cream paper |
+| `lupine` | white with blue and violet |
+| `white` | pure white, greys only |
+
+Everything after `tokyonight` in the dark list, plus `flexoki-light`, `lupine` and `white`, comes from
+[Omarchy](https://github.com/basecamp/omarchy)’s theme set (`dot theme` marks them). The colours live in [`config/themes.json`](config/themes.json)
+only; the choice is per machine. VS Code gets the matching theme extension (Catppuccin for themes that have none).
+The pixel-cat logo keeps its own colours.
 
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
 the right. Edit with `dot edit prompt` ([`config/starship.toml`](config/starship.toml)).
