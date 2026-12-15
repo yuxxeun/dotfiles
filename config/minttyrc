@@ -13,6 +13,10 @@ Columns=96
 Rows=22
 CursorType=line
 CursorBlinks=yes
+# no bell: no sound, no flash
+BellType=0
+BellFlash=no
+BellTaskbar=no
 Scrollbar=none
 Transparency=off
 Term=xterm-256color

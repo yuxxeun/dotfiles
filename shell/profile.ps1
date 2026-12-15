@@ -44,6 +44,8 @@ if (Test-Cmd starship) {
 if (Test-Cmd zoxide)   { . (Get-InitScript zoxide   { & $apps.zoxide init powershell }) }
 
 if (Get-Module PSReadLine) {
+  # no bell (Windows Terminal flashes the screen on it) when a key does nothing
+  Set-PSReadLineOption -BellStyle None
   # Inline prediction: ListView searches and redraws a whole list on every key, which makes typing lag.
   # Needs PSReadLine 2.1+ (Windows PowerShell 5.1 ships an older one): stay silent if missing.
   try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView -ErrorAction Stop } catch {}

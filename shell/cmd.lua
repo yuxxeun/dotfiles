@@ -8,6 +8,9 @@ local tf = io.open(themed, "r")
 if tf then tf:close(); os.setenv("STARSHIP_CONFIG", themed)
 else os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml") end
 
+-- no bell (Windows Terminal flashes the screen on it) when Tab or a key does nothing
+if rl and rl.setvariable then rl.setvariable("bell-style", "none") end
+
 -- UTF-8 console so icons render
 os.execute("chcp 65001 >nul")
 

@@ -13,6 +13,7 @@
     "useAcrylic": false,
     "cursorShape": "bar",
     "antialiasingMode": "cleartype",
-    "intenseTextStyle": "bright"
+    "intenseTextStyle": "bright",
+    "bellStyle": "none"
   }
 }
