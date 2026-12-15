@@ -4,7 +4,14 @@
 # C:\Users\x\AppData\Local -> /c/Users/x/AppData/Local in pure bash (cygpath costs a process, ~150 ms)
 _drv="${LOCALAPPDATA:0:1}"; _lad="${LOCALAPPDATA:2}"; _lad="/${_drv,,}${_lad//\\//}"; unset _drv
 export PATH="$PATH:$_lad/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
-export STARSHIP_CONFIG="$DOTFILES/config/starship.toml"
+# Prompt config with the `dot theme` palette (a generated copy of config/starship.toml);
+# rebuilt here only after you edit the prompt or the palettes
+_sc="$_lad/dotfiles/starship.toml"
+if [ "$DOTFILES/config/starship.toml" -nt "$_sc" ] || [ "$DOTFILES/config/themes.json" -nt "$_sc" ]; then
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$DOTFILES/scripts/theme.ps1" -Starship 2>/dev/null
+fi
+if [ -f "$_sc" ]; then export STARSHIP_CONFIG="$_sc"; else export STARSHIP_CONFIG="$DOTFILES/config/starship.toml"; fi
+unset _sc
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
 
@@ -99,7 +106,19 @@ shopt -s histappend
 [ -f "$HOME/.bashrc.local" ] && . "$HOME/.bashrc.local"
 
 # Greeting once per window
-if [ -z "$DOTFILES_GREETED" ] && has fastfetch; then
+# "dotfiles has updates" note, from a check that runs in the background at most once a day
+_dot_update_note() {
+  local f="$_lad/dotfiles/update.txt" t=0 n=0
+  [ -f "$f" ] && read -r t n < "$f"
+  case $n in ''|*[!0-9]*) n=0 ;; esac
+  case $t in ''|*[!0-9]*) t=0 ;; esac
+  (( n > 0 )) && printf '\e[33m  \U000F06B0  dotfiles: %s update baru di GitHub. Jalankan: dot update\e[0m\n\n' "$n"
+  if (( EPOCHSECONDS - t > 86400 )); then
+    ( powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$DOTFILES/scripts/update-check.ps1" >/dev/null 2>&1 & )
+  fi
+}
+if [ -z "$DOTFILES_GREETED" ]; then
   export DOTFILES_GREETED=1
-  _ff
+  has fastfetch && _ff
+  _dot_update_note
 fi

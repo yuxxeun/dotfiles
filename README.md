@@ -1,6 +1,8 @@
 # dotfiles
 
-My Windows terminal setup. Catppuccin Mocha, JetBrains Mono Nerd Font, a Starship prompt and a
+[![CI](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml)
+
+My Windows terminal setup. Catppuccin (any flavour), JetBrains Mono Nerd Font, a Starship prompt and a
 fastfetch greeting, the same in Windows Terminal, Git Bash, PowerShell, cmd and VS Code.
 
 ![preview](img/preview.png)
@@ -33,11 +35,11 @@ The folder can be anywhere. Flags: `-SkipPackages`, `-SkipFont`, `-SkipTerminal`
 - **Apps** from [`packages/core.txt`](packages/core.txt): starship, fastfetch, eza, bat, fzf, zoxide, clink, just, and more
 - **Font** for your user and for all users, so admin windows show icons too
 - **One prompt** in bash, PowerShell 5.1/7 and cmd, with the same aliases and greeting
-- **One theme** in Windows Terminal, the Git Bash window, the classic console, VS Code and Hyper
+- **One theme** in Windows Terminal, the Git Bash window, the classic console, VS Code and Hyper, from one palette
 - **Git** defaults and aliases ([`config/gitconfig`](config/gitconfig)), plus a name/email per folder
 - **Language stacks** if you want them: the installer asks once, `dot stack` adds more later
 
-Files it replaces are backed up as `*.bak-<timestamp>`. Your VS Code settings are kept, apart from the
+Files it replaces are backed up as `*.bak-<timestamp>` (the first one and the newest three are kept). Your VS Code settings are kept, apart from the
 keys in [`config/vscode.json`](config/vscode.json).
 
 ## Commands
@@ -49,6 +51,9 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot update` | pull the latest version and apply it |
 | `dot apply` | apply your edits (or after moving the folder) |
 | `dot doctor` | check that everything is in place |
+| `dot theme mocha` | colours: `latte`, `frappe`, `macchiato` or `mocha` (`dot theme` shows them) |
+| `dot upgrade` | update the managed apps with winget |
+| `dot clean` | free disk space: package caches, old temp files, Recycle Bin (asks first) |
 | `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, ... |
 | `dot font-size 15` | font size on this machine (`auto` fits the screen, the default) |
 | `dot logo <image>` | turn a photo into the greeting logo |
@@ -57,8 +62,9 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot identity` | git name/email, see below |
 | `dot git-clean` | delete merged or gone branches in the current repo |
 | `dot add-app <id> <cmd>` | install an app with winget and keep it in the list |
+| `dot uninstall` | put everything back the way it was (asks first) |
 
-Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+T` (fzf), `g` (git), `lg` (lazygit), `ff`, `myip`, `weather`.
+Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+T` `Alt+C` (fzf, in cmd too), `g` (git), `lg` (lazygit), `ff`, `myip`, `weather`.
 
 ## Stacks
 
@@ -83,6 +89,9 @@ dot identity                                                       # list, and w
 
 ## Customize
 
+**Theme.** `dot theme frappe` recolours every terminal, VS Code and the prompt at once. The colours live in
+[`config/themes.json`](config/themes.json) only; the flavour is per machine. The pixel-cat logo keeps its own colours.
+
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
 the right. Edit with `dot edit prompt` ([`config/starship.toml`](config/starship.toml)).
 
@@ -100,7 +109,7 @@ Photo logos stay on your machine (`fastfetch/logo.local.txt` is git-ignored).
 
 ```text
 shell/      bashrc, profile.ps1 (PowerShell), cmd.lua + aliases.doskey (cmd)
-config/     starship, Windows Terminal, mintty, VS Code, Hyper, git
+config/     themes.json (all colours), starship, Windows Terminal, mintty, VS Code, Hyper, git
 packages/   core.txt (always), stacks.txt (optional)
 fastfetch/  greeting config, logo and logo tools
 scripts/    what install.ps1 and `dot` run
@@ -111,6 +120,10 @@ scripts/    what install.ps1 and `dot` run
 - **Speed.** The prompt shows language icons, not versions: a version runs `node --version` and the like
   on every prompt, which can take seconds on Windows. Shell start-up scripts are cached in
   `%LOCALAPPDATA%\dotfiles\cache` and rebuilt on `dot update`.
+- **Updates.** Once a day a new terminal checks GitHub in the background; when this repo is behind, the
+  greeting says so. `dot update` pulls and applies.
 - **Moved the folder?** Run `dot apply` from the new place.
-- **Uninstall.** Restore the `*.bak-*` files (`~/.bashrc`, `~/.minttyrc`, PowerShell profiles, Windows
-  Terminal and VS Code `settings.json`) and run `clink autorun uninstall`.
+- **Uninstall.** `dot uninstall` restores the files from before dotfiles and unhooks cmd, git and the
+  environment. Apps, fonts and this folder stay.
+- **Tests.** Every push runs [CI](.github/workflows/ci.yml) on Windows: the installer, each shell starting up,
+  Clink loading the cmd script, every theme, plus PSScriptAnalyzer and shellcheck.

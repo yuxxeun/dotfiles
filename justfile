@@ -25,6 +25,18 @@ update:
     git -C '{{dot}}' pull --ff-only
     & '{{dot}}\install.ps1'
 
+# update the managed apps (base + your stacks) with winget
+upgrade:
+    & '{{dot}}\scripts\upgrade.ps1'
+
+# free disk space: npm/pnpm/bun/pip/uv/go caches, old temp files, Recycle Bin (asks first)
+clean:
+    & '{{dot}}\scripts\clean.ps1'
+
+# undo the install: shells, terminal, editors, git back to how they were (asks first)
+uninstall:
+    & '{{dot}}\scripts\uninstall.ps1'
+
 # check that everything is installed and wired up
 doctor:
     & '{{dot}}\scripts\doctor.ps1'
@@ -61,6 +73,11 @@ show:
 
 # ── Look & feel ───────────────────────────────────────────────
 
+# colour theme on this machine: latte | frappe | macchiato | mocha (no name lists them)
+theme name="":
+    & '{{dot}}\scripts\theme.ps1' '{{name}}'
+    if ('{{name}}') { & '{{dot}}\install.ps1' -SkipPackages -SkipFont }
+
 # font size on this machine, in points: auto (fits the screen) or e.g. 15. Terminal, Git Bash, Hyper, console
 font-size size="auto":
     & '{{dot}}\scripts\font-size.ps1' {{size}}
@@ -70,11 +87,11 @@ font-size size="auto":
 font-admin:
     Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "{{dot}}\scripts\font-system.ps1" -Source "{{env_var('LOCALAPPDATA')}}\Microsoft\Windows\Fonts"'
 
-# Catppuccin + Nerd Font for the classic console window (admin shortcuts, old apps)
+# theme + Nerd Font for the classic console window (admin shortcuts, old apps)
 console:
     & '{{dot}}\scripts\console.ps1'
 
-# Catppuccin + Nerd Font for VS Code (theme, icons, font, indent) and Hyper
+# theme + Nerd Font for VS Code (theme, icons, font, indent) and Hyper
 editors:
     & '{{dot}}\scripts\editors.ps1'
 

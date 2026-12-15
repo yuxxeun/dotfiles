@@ -2,7 +2,11 @@
 -- (Not named clink.lua: Clink skips a script with that name.)
 -- Same prompt, aliases and greeting as bash / PowerShell.
 local dot = os.getenv("DOTFILES") or (os.getenv("USERPROFILE") .. "\\dotfiles")
-os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml")
+-- prompt config with the `dot theme` palette (generated copy; bash/PowerShell/dot apply refresh it)
+local themed = (os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\starship.toml"
+local tf = io.open(themed, "r")
+if tf then tf:close(); os.setenv("STARSHIP_CONFIG", themed)
+else os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml") end
 
 -- UTF-8 console so icons render
 os.execute("chcp 65001 >nul")
@@ -49,6 +53,17 @@ if not greeted or greeted == "" or fresh_window() then
     logo = dot .. "\\fastfetch\\logo.txt"
   end
   os.execute('fastfetch -c "' .. dot .. '\\fastfetch\\config.jsonc" --logo "' .. logo .. '"' .. size)
+  -- "dotfiles has updates" note, from a check that runs in the background at most once a day
+  local uf = io.open((os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\update.txt", "r")
+  local ut, un = 0, 0
+  if uf then ut, un = uf:read("*n", "*n"); uf:close() end
+  ut, un = tonumber(ut) or 0, tonumber(un) or 0
+  if un > 0 then
+    io.write("\27[33m  \243\176\154\176  dotfiles: " .. un .. " update baru di GitHub. Jalankan: dot update\27[0m\n\n")
+  end
+  if os.time() - ut > 86400 then
+    os.execute('start "" /b powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' .. dot .. '\\scripts\\update-check.ps1" >nul 2>&1')
+  end
 end
 
 -- Starship prompt. `starship init cmd` is a process (~300 ms), so its output is cached;
@@ -68,3 +83,77 @@ if not code or #code == 0 then
   end
 end
 if code and #code > 0 then load(code)() end
+
+-- fzf, same keys as bash and PowerShell: Ctrl+R history, Ctrl+T insert a file, Alt+C cd into a folder.
+-- fzf draws on the console itself, so io.popen only collects the chosen line.
+local fzf_opts = '--height 40% --layout=reverse --border=rounded --info=inline'
+
+local function fzf_pick(args, input_file)
+  local cmd = 'fzf ' .. fzf_opts .. ' ' .. args
+  if input_file then cmd = cmd .. ' < "' .. input_file .. '"' end
+  local p = io.popen('2>nul ' .. cmd)
+  if not p then return nil end
+  local out = p:read("*a") or ""
+  p:close()
+  out = out:gsub("[\r\n]+$", "")
+  if out == "" then return nil end
+  return out
+end
+
+local function quote(s) if s:find("[ &()%^]") then return '"' .. s .. '"' end return s end
+
+-- Ctrl+R: pick a command from Clink's history (newest first, no repeats); replaces the line
+function dotfiles_fzf_history(rl_buffer)
+  local state = os.getenv("=clink.profile") or ((os.getenv("LOCALAPPDATA") or "") .. "\\clink")
+  local h = io.open(state .. "\\clink_history", "r")
+  if not h then return end
+  local lines = {}
+  for l in h:lines() do if l ~= "" and l:sub(1, 1) ~= "|" then lines[#lines + 1] = l end end
+  h:close()
+  local tmp = (os.getenv("TEMP") or ".") .. "\\dotfiles-fzf-history.txt"
+  local w = io.open(tmp, "w")
+  if not w then return end
+  local seen = {}
+  for i = #lines, 1, -1 do
+    if not seen[lines[i]] then seen[lines[i]] = true; w:write(lines[i], "\n") end
+  end
+  w:close()
+  local q = rl_buffer:getbuffer()
+  local args = '--scheme=history --prompt="history> "'
+  if q ~= "" and not q:find('"') then args = args .. ' --query "' .. q .. '"' end
+  local pick = fzf_pick(args, tmp)
+  os.remove(tmp)
+  if pick then
+    rl_buffer:beginundogroup()
+    rl_buffer:remove(1, rl_buffer:getlength() + 1)
+    rl_buffer:insert(pick)
+    rl_buffer:endundogroup()
+  end
+  rl_buffer:refreshline()
+end
+
+-- Ctrl+T: insert files/folders under the current folder at the cursor
+function dotfiles_fzf_file(rl_buffer)
+  local pick = fzf_pick('--walker=file,dir,follow,hidden --walker-skip=.git,node_modules --prompt="file> "')
+  if pick then rl_buffer:insert(quote(pick)) end
+  rl_buffer:refreshline()
+end
+
+-- Alt+C: pick a folder below this one and go there
+function dotfiles_fzf_cd(rl_buffer)
+  local pick = fzf_pick('--walker=dir,follow,hidden --walker-skip=.git,node_modules --prompt="cd> "')
+  if pick then
+    rl_buffer:remove(1, rl_buffer:getlength() + 1)
+    rl_buffer:insert('cd /d "' .. pick .. '"')
+    rl_buffer:refreshline()
+    if rl.invokecommand then rl.invokecommand("accept-line") end
+  else
+    rl_buffer:refreshline()
+  end
+end
+
+if rl and rl.setbinding then
+  rl.setbinding([["\C-r"]], [["luafunc:dotfiles_fzf_history"]])
+  rl.setbinding([["\C-t"]], [["luafunc:dotfiles_fzf_file"]])
+  rl.setbinding([["\ec"]], [["luafunc:dotfiles_fzf_cd"]])
+end

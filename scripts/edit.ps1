@@ -3,7 +3,8 @@ param([string]$What = 'prompt')
 $dot = Split-Path $PSScriptRoot
 $files = [ordered]@{
   prompt    = 'config\starship.toml'
-  theme     = 'config\terminal.json'
+  theme     = 'config\themes.json'
+  terminal  = 'config\terminal.json'
   info      = 'fastfetch\config.jsonc'
   bash      = 'shell\bashrc'
   pwsh      = 'shell\profile.ps1'
@@ -24,4 +25,4 @@ if (-not $files.Contains($What)) {
 $path = Join-Path $dot $files[$What]
 $editor = if ($env:EDITOR) { $env:EDITOR } elseif (Get-Command code -ErrorAction SilentlyContinue) { 'code' } else { 'notepad' }
 & $editor $path
-if ($What -in 'theme', 'mintty', 'vscode', 'hyper') { Write-Host "Setelah disimpan, jalankan: just apply" -ForegroundColor DarkGray }
+if ($What -in 'theme', 'terminal', 'mintty', 'vscode', 'hyper') { Write-Host "Setelah disimpan, jalankan: just apply" -ForegroundColor DarkGray }

@@ -21,6 +21,9 @@ function Test-App($cmd) {
 }
 function Install-App($id, $cmd) {
   if ($cmd -and (Test-App $cmd)) { Say "$id (already)"; return }
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    throw 'winget not found. Install/update "App Installer" from the Microsoft Store, then run this again.'
+  }
   Write-Host "  $id ..." -ForegroundColor DarkGray -NoNewline
   winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity | Out-Null
   # -1978335189 = already installed / no newer version
@@ -42,9 +45,6 @@ function Read-Stacks {
 }
 function Get-Chosen { if (Test-Path $chosenFile) { @(Get-Content $chosenFile | Where-Object { $_ -and -not $_.StartsWith('#') }) } else { @() } }
 
-if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-  throw 'winget not found. Install/update "App Installer" from the Microsoft Store, then run this again.'
-}
 Update-Path
 
 if ($Core) {

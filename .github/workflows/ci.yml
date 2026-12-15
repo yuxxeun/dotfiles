@@ -1,0 +1,113 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck (bash)
+        run: shellcheck -s bash --severity=error shell/bashrc
+      - name: Lua syntax (cmd / Clink)
+        run: |
+          sudo apt-get install -y -qq lua5.4 >/dev/null
+          luac5.4 -p shell/cmd.lua
+      - name: JSON files parse
+        run: |
+          for f in config/*.json; do python3 -m json.tool "$f" >/dev/null || { echo "bad JSON: $f"; exit 1; }; done
+      - name: Clink loads every .lua it finds, except one named clink.lua
+        run: test ! -e shell/clink.lua
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PSScriptAnalyzer (errors only)
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $r = Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object { Invoke-ScriptAnalyzer $_.FullName -Severity Error }
+          $r | Format-Table -AutoSize | Out-String -Width 200
+          if ($r) { exit 1 }
+
+      - name: Every script parses on Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $e = $null; $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e)
+            if ($e) { "$($_.Name): $($e[0].Message)"; $bad++ }
+          }
+          exit $bad
+
+      - name: Tools the shells use
+        shell: pwsh
+        run: |
+          choco install starship clink-maintained zoxide fzf -y --no-progress | Out-Null
+          git config --global user.name ci; git config --global user.email ci@example.com
+
+      - name: install.ps1 (no apps, no font)
+        shell: powershell
+        run: .\install.ps1 -SkipPackages -SkipFont
+
+      - name: PowerShell profile loads cleanly
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          $out = pwsh -NoLogo -Command '. $PROFILE; "loaded:$env:STARSHIP_CONFIG"' 2>&1 | Out-String
+          $out
+          if ($out -notmatch 'loaded:.*starship\.toml' -or $out -match 'Exception|is not recognized') { exit 1 }
+
+      - name: bash profile loads cleanly
+        shell: pwsh
+        run: |
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin\bash.exe'
+          $out = & $bash -i -c 'type g >/dev/null && echo "loaded:$STARSHIP_CONFIG"' 2>&1 | Out-String
+          $out
+          if ($out -notmatch 'loaded:.*starship\.toml' -or $out -match 'command not found|syntax error') { exit 1 }
+
+      - name: Clink loads the cmd script in a real cmd window
+        shell: pwsh
+        run: |
+          $log = "$env:LOCALAPPDATA\clink\clink.log"
+          Remove-Item $log -ErrorAction SilentlyContinue
+          $p = Start-Process cmd.exe -ArgumentList '/k', 'rem' -PassThru
+          for ($i = 0; $i -lt 30 -and -not (Select-String -Path $log -Pattern 'Loaded \d+ Lua scripts' -Quiet -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          Stop-Process -Id $p.Id -ErrorAction SilentlyContinue
+          $line = Select-String -Path $log -Pattern 'Loaded \d+ Lua scripts' -ErrorAction SilentlyContinue | Select-Object -First 1
+          "clink: $line"
+          if (-not $line) { "::warning::no Clink log (no console on this runner?)"; exit 0 }
+          if ($line -match 'Loaded 0 Lua') { exit 1 }
+
+      - name: Prompt renders with every theme
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          foreach ($t in 'latte', 'frappe', 'macchiato', 'mocha') {
+            .\scripts\theme.ps1 $t | Out-Null
+            .\scripts\theme.ps1 -Starship
+            $env:STARSHIP_CONFIG = "$env:LOCALAPPDATA\dotfiles\starship.toml"
+            $err = starship prompt 2>&1 | Where-Object { "$_" -match 'WARN|ERROR' }
+            if ($err) { "$t -> $err"; exit 1 }
+            $bg = (& .\scripts\theme.ps1 -Get).P.base
+            if (-not (Select-String -Path $env:STARSHIP_CONFIG -SimpleMatch $bg -Quiet)) { "$t palette missing"; exit 1 }
+            "$t ok"
+          }
+
+      - name: Theme switch reaches mintty and the console
+        shell: powershell
+        run: |
+          .\scripts\theme.ps1 latte | Out-Null
+          .\install.ps1 -SkipPackages -SkipFont -SkipTerminal | Out-Null
+          if (-not (Select-String -Path "$HOME\.minttyrc" -SimpleMatch 'BackgroundColour=239,241,245' -Quiet)) { 'mintty not Latte'; exit 1 }
+          if ((Get-ItemProperty HKCU:\Console).ColorTable00 -ne 0xF5F1EF) { 'console not Latte'; exit 1 }
+          'latte ok'
+
+      - name: Stacks list parses
+        shell: powershell
+        run: .\scripts\packages.ps1

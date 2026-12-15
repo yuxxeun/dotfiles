@@ -1,7 +1,15 @@
 # ── dotfiles · PowerShell ───────────────────────────────────
 # Dot-sourced from $PROFILE (a small stub written by install.ps1).
 if (-not $env:DOTFILES) { $env:DOTFILES = "$HOME\dotfiles" }
-$env:STARSHIP_CONFIG = "$env:DOTFILES\config\starship.toml"
+# Prompt config with the `dot theme` palette (a generated copy), rebuilt after you edit the prompt or palettes
+$sc = "$env:LOCALAPPDATA\dotfiles\starship.toml"
+$scDate = [IO.File]::GetLastWriteTimeUtc($sc)   # year 1601 when missing
+if ([IO.File]::GetLastWriteTimeUtc("$env:DOTFILES\config\starship.toml") -gt $scDate -or
+    [IO.File]::GetLastWriteTimeUtc("$env:DOTFILES\config\themes.json") -gt $scDate) {
+  & "$env:DOTFILES\scripts\theme.ps1" -Starship
+}
+$env:STARSHIP_CONFIG = if ([IO.File]::Exists($sc)) { $sc } else { "$env:DOTFILES\config\starship.toml" }
+Remove-Variable sc, scDate
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 # Find the tools used below with plain file checks on PATH (Get-Command costs ~200 ms on first use)
 $script:apps = @{}
@@ -84,7 +92,18 @@ $local = "$HOME\.profile.local.ps1"
 if (Test-Path $local) { . $local }
 
 # Greeting once per window (same as bash / cmd)
-if (-not $env:DOTFILES_GREETED -and (Test-Cmd fastfetch)) {
+if (-not $env:DOTFILES_GREETED) {
   $env:DOTFILES_GREETED = '1'
-  ff
+  if (Test-Cmd fastfetch) { ff }
+  # "dotfiles has updates" note, from a check that runs in the background at most once a day
+  $uf = "$env:LOCALAPPDATA\dotfiles\update.txt"
+  $uv = if ([IO.File]::Exists($uf)) { @([IO.File]::ReadAllText($uf).Trim() -split ' ') + @(0, 0) } else { @(0, 0) }
+  $ut, $un = $uv[0], $uv[1]
+  if ("$un" -match '^\d+$' -and [int]$un -gt 0) {
+    Write-Host "  $([char]::ConvertFromUtf32(0xF06B0))  dotfiles: $un update baru di GitHub. Jalankan: dot update`n" -ForegroundColor Yellow
+  }
+  if (-not ("$ut" -match '^\d+$') -or [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$ut -gt 86400) {
+    Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', "`"$env:DOTFILES\scripts\update-check.ps1`""
+  }
+  Remove-Variable uf, uv, ut, un
 }

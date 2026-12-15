@@ -34,14 +34,16 @@ Check (Test-Path ~/.minttyrc) '~/.minttyrc (Git Bash window)' 'just apply'
 
 Write-Host "`nWindows Terminal"
 $wt = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
-Check ((Test-Path $wt) -and (Select-String -Path $wt -SimpleMatch 'Catppuccin Mocha' -Quiet)) 'Catppuccin Mocha theme' 'just apply'
+$th = & "$dot\scripts\theme.ps1" -Get
+Check ((Test-Path $wt) -and (Select-String -Path $wt -SimpleMatch $th.Scheme -Quiet)) "$($th.Scheme) theme" 'dot apply'
+Check ($env:STARSHIP_CONFIG -like '*dotfiles*starship.toml' -or [Environment]::GetEnvironmentVariable('STARSHIP_CONFIG', 'User') -like '*starship.toml') 'prompt config (STARSHIP_CONFIG)' 'dot apply'
 $d = Get-ItemProperty 'HKCU:\Console\%%Startup' -ErrorAction SilentlyContinue
 Check ($d.DelegationTerminal -eq '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}') 'default terminal app' 'just apply'
 
 Write-Host "`nEditors"
 $vs = "$env:APPDATA\Code\User\settings.json"
 if (Test-Path $vs) {
-  Check (Select-String -Path $vs -SimpleMatch 'Catppuccin Mocha' -Quiet) 'VS Code: Catppuccin theme' 'dot editors'
+  Check (Select-String -Path $vs -SimpleMatch "Catppuccin $($th.Label)" -Quiet) "VS Code: Catppuccin $($th.Label)" 'dot editors'
   Check (Select-String -Path $vs -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'VS Code: Nerd Font (icons in terminal)' 'dot editors'
 }
 $hy = "$env:APPDATA\Hyper\.hyper.js"

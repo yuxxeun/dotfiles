@@ -1,28 +1,12 @@
 {
-  "scheme": {
-    "name": "Catppuccin Mocha",
-    "background": "#1E1E2E", "foreground": "#CDD6F4",
-    "cursorColor": "#F5E0DC", "selectionBackground": "#585B70",
-    "black": "#45475A", "red": "#F38BA8", "green": "#A6E3A1", "yellow": "#F9E2AF",
-    "blue": "#89B4FA", "purple": "#CBA6F7", "cyan": "#94E2D5", "white": "#BAC2DE",
-    "brightBlack": "#585B70", "brightRed": "#F38BA8", "brightGreen": "#A6E3A1", "brightYellow": "#F9E2AF",
-    "brightBlue": "#89B4FA", "brightPurple": "#CBA6F7", "brightCyan": "#94E2D5", "brightWhite": "#A6ADC8"
-  },
-  "theme": {
-    "name": "Mocha",
-    "window": { "applicationTheme": "dark", "useMica": false },
-    "tabRow": { "background": "#11111BFF", "unfocusedBackground": "#11111BFF" },
-    "tab": { "background": "#1E1E2EFF", "unfocusedBackground": "#11111BFF", "showCloseButton": "hover" }
-  },
+  "_comment": "Merged into Windows Terminal's settings.json by install.ps1. Colours, font size and window size are filled in per machine (dot theme / dot font-size).",
   "global": {
-    "theme": "Mocha",
     "initialCols": 96,
     "initialRows": 22,
     "centerOnLaunch": true,
     "copyOnSelect": true
   },
   "profileDefaults": {
-    "colorScheme": "Catppuccin Mocha",
     "font": { "face": "JetBrainsMono Nerd Font", "size": 14, "weight": "normal", "cellHeight": "1.35" },
     "padding": "22, 18, 22, 18",
     "opacity": 100,

@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Minimal & crisp · Catppuccin Mocha
+# Minimal & crisp · Catppuccin. The palette below is the fallback: shells use a copy with the `dot theme` palette.
 # Nerd Font icons are written as \uXXXX escapes so they survive any editor.
 add_newline = true
 palette = "mocha"

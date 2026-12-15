@@ -24,9 +24,37 @@ function Write-Text($path, $text) {
   [IO.File]::WriteAllText($path, $text, $Utf8)
 }
 function Set-Prop($obj, $name, $value) { $obj | Add-Member -NotePropertyName $name -NotePropertyValue $value -Force }
-function Backup($path) {
+. "$PSScriptRoot\scripts\lib.ps1"
+function Backup($path) {   # files we only point at this repo are not worth a backup
   if ((Test-Path $path) -and -not (Select-String -Path $path -Pattern 'dotfiles-stub' -Quiet)) {
-    Copy-Item $path "$path.bak-$Stamp"; Say "backup: $path.bak-$Stamp"
+    $b = Backup-File $path; if ($b) { Say "backup: $b" }
+  }
+}
+function ConvertTo-Rgb($hex) { '{0},{1},{2}' -f [Convert]::ToInt32($hex.Substring(1, 2), 16), [Convert]::ToInt32($hex.Substring(3, 2), 16), [Convert]::ToInt32($hex.Substring(5, 2), 16) }
+function Get-MinttyColours($th) {
+  $a = $th.Ansi; $p = $th.P
+  $names = 'Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'
+  $lines = @("`n# $($th.Scheme) (from config/themes.json)",
+    "ForegroundColour=$(ConvertTo-Rgb $p.text)", "BackgroundColour=$(ConvertTo-Rgb $p.base)", "CursorColour=$(ConvertTo-Rgb $p.rosewater)",
+    "HighlightBackgroundColour=$(ConvertTo-Rgb $p.surface2)", "HighlightForegroundColour=$(ConvertTo-Rgb $p.text)")
+  for ($i = 0; $i -lt 8; $i++) { $lines += "$($names[$i])=$(ConvertTo-Rgb $a[$i])"; }
+  for ($i = 0; $i -lt 8; $i++) { $lines += "Bold$($names[$i])=$(ConvertTo-Rgb $a[$i + 8])" }
+  ($lines -join "`n") + "`n"
+}
+function Get-WtScheme($th) {
+  $a = $th.Ansi; $p = $th.P
+  $o = [ordered]@{ name = $th.Scheme; background = $p.base; foreground = $p.text; cursorColor = $p.rosewater; selectionBackground = $p.surface2 }
+  $n = 'black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white'
+  for ($i = 0; $i -lt 8; $i++) { $o[$n[$i]] = $a[$i]; $o['bright' + $n[$i].Substring(0, 1).ToUpper() + $n[$i].Substring(1)] = $a[$i + 8] }
+  [pscustomobject]$o
+}
+function Get-WtTheme($th) {
+  $p = $th.P
+  [pscustomobject]@{
+    name = $th.Scheme
+    window = [pscustomobject]@{ applicationTheme = $(if ($th.Dark) { 'dark' } else { 'light' }); useMica = $false }
+    tabRow = [pscustomobject]@{ background = "$($p.crust)FF"; unfocusedBackground = "$($p.crust)FF" }
+    tab = [pscustomobject]@{ background = "$($p.base)FF"; unfocusedBackground = "$($p.crust)FF"; showCloseButton = 'hover' }
   }
 }
 function Update-Path {
@@ -91,6 +119,9 @@ if (-not $SkipFont) {
 Step 'Shell profiles'
 # Shells cache `starship/zoxide/fzf init` output for a fast start; start fresh after (re)installing
 Remove-Item "$env:LOCALAPPDATA\dotfiles\cache" -Recurse -Force -ErrorAction SilentlyContinue
+# just updated: clear the "dotfiles has updates" note (the daily check fills it in again)
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\dotfiles" | Out-Null
+Set-Content "$env:LOCALAPPDATA\dotfiles\update.txt" "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) 0"
 # Stubs only point at this repo, so `git pull` (dotup) updates everything.
 # If the repo folder is moved, the stubs print a hint instead of failing: run install.ps1 again from the new place.
 $dotFwd = $Dot -replace '\\', '/'
@@ -124,15 +155,21 @@ foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\Windo
 Say 'bash + PowerShell 5/7 linked'
 
 # Windows PowerShell 5.1 refuses to load profiles under the default "Restricted" policy
-$pol = & powershell.exe -NoProfile -Command 'Get-ExecutionPolicy -Scope CurrentUser'
-if ("$pol".Trim() -in 'Undefined', 'Restricted') {
-  & powershell.exe -NoProfile -Command 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force' 2>$null
+# (read/written in the registry directly: a powershell.exe started from pwsh 7 inherits its module path and fails)
+$polKey = 'HKCU:\Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell'
+$pol = (Get-ItemProperty $polKey -ErrorAction SilentlyContinue).ExecutionPolicy
+if (-not $pol -or $pol -in 'Undefined', 'Restricted') {
+  New-Item $polKey -Force -ErrorAction SilentlyContinue | Out-Null
+  Set-ItemProperty $polKey ExecutionPolicy 'RemoteSigned'
   Say 'execution policy (current user): RemoteSigned'
 }
 
 # Environment for every shell and app
 [Environment]::SetEnvironmentVariable('DOTFILES', $Dot, 'User')
-[Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', "$Dot\config\starship.toml", 'User')
+# colours: config/themes.json, flavour per machine (dot theme <name>)
+$Theme = & "$Dot\scripts\theme.ps1" -Get
+& "$Dot\scripts\theme.ps1" -Starship   # prompt config with this palette
+[Environment]::SetEnvironmentVariable('STARSHIP_CONFIG', "$env:LOCALAPPDATA\dotfiles\starship.toml", 'User')
 $env:DOTFILES = $Dot
 
 # cmd.exe via Clink: same prompt, aliases, greeting
@@ -150,7 +187,7 @@ Backup "$HOME\.minttyrc"
 # font + starting window size fitted to this screen (dot font-size N to pick the font yourself)
 $Fit = & "$Dot\scripts\font-size.ps1" -Fit
 $FontPt = $Fit.Pt
-Write-Text "$HOME\.minttyrc" ([IO.File]::ReadAllText("$Dot\config\minttyrc") -replace '(?m)^FontHeight=\d+', "FontHeight=$FontPt" -replace '(?m)^Columns=\d+', "Columns=$($Fit.Cols)" -replace '(?m)^Rows=\d+', "Rows=$($Fit.Rows)")
+Write-Text "$HOME\.minttyrc" (([IO.File]::ReadAllText("$Dot\config\minttyrc") -replace '(?m)^FontHeight=\d+', "FontHeight=$FontPt" -replace '(?m)^Columns=\d+', "Columns=$($Fit.Cols)" -replace '(?m)^Rows=\d+', "Rows=$($Fit.Rows)") + (Get-MinttyColours $Theme))
 Say 'Git Bash window (mintty) themed'
 
 # Classic console window (conhost): used by admin shortcuts and apps that open their own console
@@ -184,7 +221,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 }
 # ── 4. Windows Terminal ──────────────────────────────────────
 if (-not $SkipTerminal) {
-  Step 'Windows Terminal (Catppuccin Mocha)'
+  Step "Windows Terminal ($($Theme.Scheme))"
   $wt = $TerminalSettings
   if (-not $wt) {
     $pkg = 'Microsoft.WindowsTerminal_8wekyb3d8bbwe', 'Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe' |
@@ -194,7 +231,7 @@ if (-not $SkipTerminal) {
   if (-not $wt) { Warn 'Windows Terminal is not installed - skipped' }
   else {
     if (Test-Path $wt) {
-      Copy-Item $wt "$wt.bak-$Stamp"
+      Backup-File $wt | Out-Null
       $s = ((Get-Content $wt -Raw) -replace '(?m)^\s*//.*$', '') | ConvertFrom-Json
     } else {
       # Terminal never opened yet: start a fresh settings file, Terminal fills in the rest
@@ -206,8 +243,11 @@ if (-not $SkipTerminal) {
     if (-not $s.profiles.list) { Set-Prop $s.profiles 'list' @() }
 
     $cfg = Get-Content "$Dot\config\terminal.json" -Raw | ConvertFrom-Json
-    Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -ne $cfg.scheme.name }) + $cfg.scheme)
-    Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -ne $cfg.theme.name })  + $cfg.theme)
+    $cfg.PSObject.Properties.Remove('_comment')
+    Set-Prop $s 'schemes' (@($s.schemes | Where-Object { $_ -and $_.name -notlike 'Catppuccin *' }) + (Get-WtScheme $Theme))
+    Set-Prop $s 'themes'  (@($s.themes  | Where-Object { $_ -and $_.name -notlike 'Catppuccin *' -and $_.name -ne 'Mocha' }) + (Get-WtTheme $Theme))
+    Set-Prop $cfg.global 'theme' $Theme.Scheme
+    Set-Prop $cfg.profileDefaults 'colorScheme' $Theme.Scheme
     $cfg.profileDefaults.font.size = $FontPt
     $cfg.global.initialCols = $Fit.Cols
     $cfg.global.initialRows = $Fit.Rows

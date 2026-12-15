@@ -1,4 +1,4 @@
-# Catppuccin Mocha + Nerd Font for the classic console window (conhost).
+# Catppuccin (current dot theme) + Nerd Font for the classic console window (conhost).
 # It is used when something opens outside Windows Terminal, e.g. "Run as administrator"
 # on a shortcut, or an old app that starts its own console.
 $fit = & "$PSScriptRoot\font-size.ps1" -Fit   # font + window size fitted to this screen
@@ -7,8 +7,9 @@ function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 
 # Console colour table order: black, blue, green, cyan, red, magenta, yellow, white, then bright.
 # Slot 0 is the background (base) and slot 7 the default text, so ScreenColors 0x07 = Catppuccin.
-$hex = '#1E1E2E', '#89B4FA', '#A6E3A1', '#94E2D5', '#F38BA8', '#CBA6F7', '#F9E2AF', '#CDD6F4',
-       '#585B70', '#89B4FA', '#A6E3A1', '#94E2D5', '#F38BA8', '#CBA6F7', '#F9E2AF', '#A6ADC8'
+$th = & "$PSScriptRoot\theme.ps1" -Get; $c = $th.P; $a = $th.Ansi
+$hex = $c.base, $c.blue, $c.green, $c.teal, $c.red, $c.mauve, $c.yellow, $c.text,
+       $a[8], $c.blue, $c.green, $c.teal, $c.red, $c.mauve, $c.yellow, $a[15]
 $values = @{
   FaceName     = 'JetBrainsMono NFM'         # Nerd Font Mono: conhost only accepts fixed-pitch fonts
   FontFamily   = 54                          # TrueType, fixed pitch
@@ -33,7 +34,7 @@ foreach ($k in $keys) {
     New-ItemProperty -Path $k -Name $v.Key -Value $v.Value -PropertyType $type -Force | Out-Null
   }
 }
-Say 'console (conhost) colours and font'
+Say "console (conhost): $($th.Scheme), font"
 
 # Start menu shortcuts carry their own console colours (PowerShell's blue), which win over the
 # registry. Drop that block so they use the settings above.
