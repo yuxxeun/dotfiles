@@ -148,7 +148,9 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'   # native tools write progress to stderr
-          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "FAIL: $what"; exit 1 } }
+          # a failure becomes an annotation, readable on the run page without signing in
+          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "::error::FAIL: $what"; exit 1 } }
+          trap { "::error::$($_.InvocationInfo.ScriptName):$($_.InvocationInfo.ScriptLineNumber) $_"; exit 1 }
           function Update-Path { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
           .\scripts\packages.ps1 zig; Update-Path
           Test-That (Get-Command zig -ErrorAction SilentlyContinue) 'zig installed'
@@ -166,7 +168,9 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'   # native tools write progress to stderr
-          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "FAIL: $what"; exit 1 } }
+          # a failure becomes an annotation, readable on the run page without signing in
+          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "::error::FAIL: $what"; exit 1 } }
+          trap { "::error::$($_.InvocationInfo.ScriptName):$($_.InvocationInfo.ScriptLineNumber) $_"; exit 1 }
           # like a new terminal: mise's shims and dotfiles\bin before the runner's own Node
           function Update-Path {
             $pre = @("$env:LOCALAPPDATA\dotfiles\bin", "$env:LOCALAPPDATA\mise\shims") | Where-Object { Test-Path $_ }
