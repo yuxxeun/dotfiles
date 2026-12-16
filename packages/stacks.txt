@@ -1,9 +1,14 @@
-# Optional stacks: `dot stack` lists them, `dot stack node bun go` installs them.
-# The ones you pick are remembered (packages/stacks.local) and kept installed by `dot update`.
-# [name] description, then one app per line:  winget-id  command (skipped if already on PATH)
+# Optional stacks: `dot stack` opens a menu, `dot stack node bun go` installs them straight away.
+# The ones you pick are remembered (packages/stacks.local) and kept installed by `dot update`;
+# release lines and versions you pick go to packages/versions.local.
+# [name] description, then one app per line:  winget-id  command  [exclusive]
+#   command      skipped if already on PATH (unless you picked a line or version)
+#   a|b|c        release lines of one app, the first is the default: `dot stack node@22`, `python@3.12`
+#   id:label     how a line is called in the menu (else the part of the id that differs)
+#   exclusive    only one line can be installed at a time; switching removes the other one
 
-[node] Node.js LTS + pnpm
-OpenJS.NodeJS.LTS           node
+[node] Node.js (LTS, 24, 22, 20 or current) + pnpm
+OpenJS.NodeJS.LTS|OpenJS.NodeJS.24|OpenJS.NodeJS.22|OpenJS.NodeJS.20|OpenJS.NodeJS:current node exclusive
 pnpm.pnpm                   pnpm
 
 [bun] Bun runtime
@@ -12,8 +17,8 @@ Oven-sh.Bun                 bun
 [deno] Deno runtime
 DenoLand.Deno               deno
 
-[python] Python + uv
-Python.Python.3.14          python
+[python] Python (3.14, 3.13, 3.12, 3.11) + uv
+Python.Python.3.14|Python.Python.3.13|Python.Python.3.12|Python.Python.3.11 python
 astral-sh.uv                uv
 
 [go] Go
@@ -26,17 +31,17 @@ Rustlang.Rustup             rustup
 BrechtSanders.WinLibs.POSIX.UCRT gcc
 Kitware.CMake               cmake
 
-[java] Java 25 (Temurin JDK)
-EclipseAdoptium.Temurin.25.JDK java
+[java] Java (Temurin JDK 25, 21, 17, 11)
+EclipseAdoptium.Temurin.25.JDK|EclipseAdoptium.Temurin.21.JDK|EclipseAdoptium.Temurin.17.JDK|EclipseAdoptium.Temurin.11.JDK java
 
-[dotnet] .NET 10 SDK
-Microsoft.DotNet.SDK.10     dotnet
+[dotnet] .NET SDK (10, 9, 8)
+Microsoft.DotNet.SDK.10|Microsoft.DotNet.SDK.9|Microsoft.DotNet.SDK.8 dotnet
 
-[php] PHP 8.5
-PHP.PHP.8.5                 php
+[php] PHP (8.5, 8.4, 8.3)
+PHP.PHP.8.5|PHP.PHP.8.4|PHP.PHP.8.3 php
 
-[ruby] Ruby 3.4 + DevKit
-RubyInstallerTeam.RubyWithDevKit.3.4 ruby
+[ruby] Ruby + DevKit (3.4, 4.0, 3.3)
+RubyInstallerTeam.RubyWithDevKit.3.4|RubyInstallerTeam.RubyWithDevKit.4.0|RubyInstallerTeam.RubyWithDevKit.3.3 ruby
 
 [zig] Zig
 zig.zig                     zig

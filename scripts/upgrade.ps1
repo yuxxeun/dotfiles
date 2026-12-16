@@ -4,14 +4,20 @@ $ErrorActionPreference = 'Continue'
 $dot = Split-Path $PSScriptRoot
 function Read-Ids($lines) { foreach ($l in $lines) { $l = $l.Trim(); if ($l -and -not $l.StartsWith('#') -and -not $l.StartsWith('[')) { ($l -split '\s+')[0] } } }
 
+. "$PSScriptRoot\lib.ps1"
 $ids = @(Read-Ids (Get-Content "$dot\packages\core.txt"))
+$held = @()   # exact versions picked with `dot stack name@version`: left alone
 $chosen = "$dot\packages\stacks.local"
 if (Test-Path $chosen) {
   $want = @(Get-Content $chosen | Where-Object { $_ -and -not $_.StartsWith('#') })
-  $cur = $null
-  foreach ($l in Get-Content "$dot\packages\stacks.txt") {
-    if ($l -match '^\[(\w+)\]') { $cur = $Matches[1]; continue }
-    if ($cur -and $want -contains $cur) { $ids += Read-Ids @($l) }
+  $stacks = Read-Stacks "$dot\packages\stacks.txt"
+  $pins = Read-Pins "$dot\packages\versions.local"
+  foreach ($n in $want) {
+    if (-not $stacks.Contains($n)) { continue }
+    foreach ($a in $stacks[$n].apps) {
+      $r = Resolve-App $a $pins
+      if ($r.version) { $held += [pscustomobject]@{ id = $r.id; version = $r.version; stack = $n } } else { $ids += $r.id }
+    }
   }
 }
 $ids = @($ids | Select-Object -Unique)
@@ -28,6 +34,7 @@ foreach ($id in $ids) {
     default      { Write-Host "failed (winget $LASTEXITCODE)" -ForegroundColor Yellow }
   }
 }
+foreach ($h in $held) { Write-Host ('  {0,-36}' -f $h.id) -NoNewline -ForegroundColor DarkGray; Write-Host "kept at $($h.version) (dot stack $($h.stack) to change)" -ForegroundColor DarkGray }
 # starship / zoxide / fzf init scripts are cached per tool version
 Remove-Item "$env:LOCALAPPDATA\dotfiles\cache" -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "`n  $n upgraded. Open a new terminal to use the new versions." -ForegroundColor Green

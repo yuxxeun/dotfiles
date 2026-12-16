@@ -101,7 +101,7 @@ edit what="prompt":
 
 # ── Apps ──────────────────────────────────────────────────────
 
-# language stacks: no name lists them, e.g.  dot stack node bun python   (or: dot stack all)
+# language stacks: no name opens a menu (stacks, then versions); or  dot stack node@22 python@3.12 bun   (list, all)
 stack *names:
     & '{{dot}}\scripts\packages.ps1' {{names}}
 

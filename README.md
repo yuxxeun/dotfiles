@@ -58,7 +58,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot font-size 15` | font size on this machine (`auto` fits the screen, the default) |
 | `dot logo <image>` | turn a photo into the greeting logo |
 | `dot logo-reset` | back to the default logo |
-| `dot stack node bun` | install language stacks (`dot stack` lists them) |
+| `dot stack` | pick language stacks and their versions in a menu (`dot stack node@22 bun` without one) |
 | `dot identity` | git name/email, see below |
 | `dot git-clean` | delete merged or gone branches in the current repo |
 | `dot add-app <id> <cmd>` | install an app with winget and keep it in the list |
@@ -71,6 +71,25 @@ Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+
 `node` (+ pnpm) · `bun` · `deno` · `python` (+ uv) · `go` · `rust` · `cpp` · `java` · `dotnet` · `php` · `ruby` · `zig` ·
 `tools` (gh, ripgrep, fd, jq, lazygit, delta) · `docker`. What you pick is remembered on this machine and
 `dot update` keeps it installed. Edit the list with `dot edit stacks`.
+
+**Versions.** `dot stack` opens a menu: tick the stacks with the arrow keys and Space, then choose
+*pick a line / version* to say which Node, Python, Bun, pnpm, ... you want. Two steps per app:
+
+- **Release line**: Node `LTS` `24` `22` `20` `current`, Python `3.14`…`3.11`, Java `25` `21` `17` `11`,
+  .NET `10` `9` `8`, PHP `8.5`…`8.3`, Ruby `3.4` `4.0` `3.3`. `dot upgrade` keeps it up to date within that line.
+- **Version**: *newest* (follows updates), or an exact one such as Bun `1.2.23`, which `dot upgrade` leaves alone.
+
+Without the menu:
+
+```powershell
+dot stack node@22 python@3.12      # a release line
+dot stack bun@1.2 pnpm@9           # a version: the newest 1.2.x / 9.x, kept there
+dot stack node@latest              # back to the default line, newest version
+dot stack list                     # what is installed and what you picked
+```
+
+Picks live in `packages/versions.local` (not in git). Node lines replace each other (they share one
+folder); Python, Java, .NET, PHP and Ruby lines install side by side.
 
 ## Git
 

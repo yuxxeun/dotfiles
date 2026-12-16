@@ -115,6 +115,13 @@ jobs:
           if ((Get-ItemProperty HKCU:\Console).ColorTable00 -ne 0xF5F1EF) { 'console not Latte'; exit 1 }
           'latte ok'
 
-      - name: Stacks list parses
+      - name: Stacks list parses, release lines resolve
         shell: powershell
-        run: .\scripts\packages.ps1
+        run: |
+          .\scripts\packages.ps1
+          $out = .\scripts\packages.ps1 node@22 python@3.12 java@21 dotnet@8 -DryRun 6>&1 | Out-String
+          $out
+          foreach ($id in 'OpenJS.NodeJS.22', 'Python.Python.3.12', 'EclipseAdoptium.Temurin.21.JDK', 'Microsoft.DotNet.SDK.8') {
+            if ($out -notmatch [regex]::Escape($id)) { "$id missing"; exit 1 }
+          }
+          if (Test-Path .\packages\versions.local) { 'dry run wrote versions.local'; exit 1 }
