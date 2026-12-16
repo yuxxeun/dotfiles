@@ -4,6 +4,7 @@ synthwave (a retro sunset).
 Run:  python gen_logo.py [--style iblis|kucing|synthwave] [preview.png]
 """
 import math, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 W, H = 32, 30                      # pixels; 2 pixels per text row -> 15 rows
 HORIZON = 21
@@ -184,52 +185,71 @@ def demon_pixel(x, y):
     return None
 
 def outlined(fn):
-    """fn with a dark outline around everything it draws (makes it pop on any background)"""
-    def g(x, y):
+    """fn with a dark outline around everything it draws (makes it pop on any background).
+    step: how wide one screen pixel is in design pixels (narrow cells: less than 1)."""
+    def g(x, y, step=1.0):
         c = fn(x, y)
         if c: return c
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for dx, dy in ((step, 0), (-step, 0), (0, 1), (0, -1)):
             nx, ny = x + dx, y + dy
-            if 0 <= nx < W and 0 <= ny < H and fn(nx, ny) and fn(nx, ny) not in (D_STEEL, D_STEEL_SHADE):
-                return D_OUTLINE
+            if -0.5 <= nx < W - 0.5 and 0 <= ny < H:
+                n = fn(nx, ny)
+                if n and n not in (D_STEEL, D_STEEL_SHADE): return D_OUTLINE
         return None
+    g.outlined = True
     return g
 
 STYLES = {"iblis": outlined(demon_pixel), "kucing": cat_pixel, "synthwave": pixel}
 
-def render(fn=None):
+def render(fn=None, stretch=1.0):
+    """Half-block lines. The designs are drawn in square pixels; stretch is how much taller than
+    wide a half-block pixel is in the terminal, so the logo gets that many times more columns
+    and keeps its shape (photo2logo.py works out the same number for photos)."""
     fn = fn or STYLES["iblis"]
-    grid = [[fn(x, y) for x in range(W)] for y in range(H)]
+    cols = max(1, round(W * stretch))
+    def sample(x, y):
+        bx = (x + 0.5) / stretch - 0.5                 # this column's centre, in design pixels
+        return fn(bx, y, 1 / stretch) if getattr(fn, "outlined", False) else fn(bx, y)
+    grid = [[sample(x, y) for x in range(cols)] for y in range(H)]
     lines = []
     for r in range(0, H, 2):
         out = []
-        for x in range(W):
+        for x in range(cols):
             top, bot = grid[r][x], grid[r + 1][x]
             if top is None and bot is None: out.append("\x1b[0m ")
-            elif top is None: out.append("\x1b[0m\x1b[38;2;%d;%d;%dm▄" % bot)
-            elif bot is None: out.append("\x1b[0m\x1b[38;2;%d;%d;%dm▀" % top)
-            elif top == bot:  out.append("\x1b[0m\x1b[38;2;%d;%d;%dm█" % top)
-            else: out.append("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm▀" % (top + bot))
+            elif top is None: out.append("\x1b[0m\x1b[38;2;%d;%d;%dm\u2584" % bot)
+            elif bot is None: out.append("\x1b[0m\x1b[38;2;%d;%d;%dm\u2580" % top)
+            elif top == bot:  out.append("\x1b[0m\x1b[38;2;%d;%d;%dm\u2588" % top)
+            else: out.append("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm\u2580" % (top + bot))
         lines.append("".join(out) + "\x1b[0m")
     return grid, lines
 
 if __name__ == "__main__":
+    from photo2logo import TERMS, cell_aspect        # the same cell shapes as photo logos
     args = sys.argv[1:]
     style = "iblis"
     if "--style" in args:
         i = args.index("--style"); style = args[i + 1]; del args[i:i + 2]
     if style not in STYLES: sys.exit("unknown style %r, choose: %s" % (style, ", ".join(STYLES)))
-    grid, lines = render(STYLES[style])
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "logo.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lines) + "\n")
-    if args:                                           # enlarged PNG preview
+    # one version per terminal (logo.<terminal>.txt, picked by the shells and Neovim's start
+    # screen), and logo.txt (Windows Terminal's) for anything else
+    sizes = []
+    for term in TERMS:
+        grid, lines = render(STYLES[style], cell_aspect(term))
+        for name in ["logo.%s.txt" % term] + (["logo.txt"] if term == "wt" else []):
+            with open(os.path.join(here, name), "w", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(lines) + "\n")
+        sizes.append("%s %dx%d" % (term, len(grid[0]), len(lines)))
+        if term == "wt": wt_grid = grid
+    if args:                                           # enlarged PNG preview (square pixels)
         from PIL import Image
         S = 12
-        img = Image.new("RGB", (W * S, H * S // 1), (30, 30, 46))
+        img = Image.new("RGB", (W * S, H * S), (30, 30, 46))
+        grid, _ = render(STYLES[style], 1.0)
         for y in range(H):
             for x in range(W):
                 c = grid[y][x]
                 if c: img.paste(c, (x * S, y * S, x * S + S, y * S + S))
         img.save(args[0])
-    print("rows:", len(lines), "cols:", W)
+    print("logo %s: %s" % (style, ", ".join(sizes)))

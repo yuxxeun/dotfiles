@@ -70,7 +70,10 @@ if not greeted or greeted == "" or fresh_window() then
     if sf then w, h = sf:read("*n", "*n"); sf:close() end
     size = " --logo-width " .. (w or 28) .. " --logo-height " .. (h or 13)
   else
-    logo = dot .. "\\fastfetch\\logo.txt"
+    -- the default logo, drawn for this terminal's cell shape
+    logo = dot .. "\\fastfetch\\logo." .. term .. ".txt"
+    local df = io.open(logo, "r")
+    if df then df:close() else logo = dot .. "\\fastfetch\\logo.txt" end
   end
   os.execute('fastfetch -c "' .. dot .. '\\fastfetch\\config.jsonc" --logo "' .. logo .. '"' .. size)
   -- "dotfiles has updates" note, from a check that runs in the background at most once a day

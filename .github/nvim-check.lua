@@ -33,6 +33,18 @@ if line == "%f" or not line:find("NORMAL", 1, true) then fail("statusline: " .. 
 -- the floating terminal module and the theme command exist
 if vim.fn.exists(":DotTheme") ~= 2 then fail(":DotTheme missing") end
 if vim.fn.exists(":DotTerm") ~= 2 then fail(":DotTerm missing") end
+
+-- the start screen: the devil from fastfetch/ in a tall window, the one-line menu in a short one
+for _, size in ipairs({ { 40, 120, "full" }, { 20, 125, "compact" } }) do
+  vim.o.lines, vim.o.columns = size[1], size[2]
+  vim.cmd("DotStart")
+  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local logo = select(2, text:gsub("\226\150[\128\132\136]", ""))
+  if vim.bo.filetype ~= "dotfiles-start" then fail("start screen not opened")
+  elseif logo < 100 then fail(size[3] .. " start screen: no logo (" .. logo .. " blocks)")
+  elseif not text:find("[q]", 1, true) then fail(size[3] .. " start screen: no menu")
+  else io.stdout:write("start screen " .. size[3] .. " ok\n") end
+end
 if vim.v.errmsg ~= "" then fail("errmsg: " .. vim.v.errmsg) end
 
 io.stdout:write(failed == 0 and "all good\n" or (failed .. " failed\n"))

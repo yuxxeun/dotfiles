@@ -83,7 +83,11 @@ if (Test-Cmd fastfetch) {
       if (Test-Path $sizeFile) { $w, $h = (Get-Content $sizeFile -TotalCount 1).Trim() -split '\s+' }
       fastfetch.exe -c $cfg --logo $local --logo-width $w --logo-height $h @args
     }
-    else { fastfetch.exe -c $cfg --logo "$env:DOTFILES\fastfetch\logo.txt" @args }
+    else {   # the default logo, drawn for this terminal's cell shape
+      $def = "$env:DOTFILES\fastfetch\logo.$term.txt"
+      if (-not (Test-Path $def)) { $def = "$env:DOTFILES\fastfetch\logo.txt" }
+      fastfetch.exe -c $cfg --logo $def @args
+    }
   }
 }
 Remove-Item Alias:curl -Force -ErrorAction SilentlyContinue   # real curl, not Invoke-WebRequest

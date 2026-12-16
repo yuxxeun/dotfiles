@@ -39,5 +39,7 @@ if (Test-Path $local) {
   if (Test-Path $size) { $w, $h = (Get-Content $size -TotalCount 1).Trim() -split '\s+' }
   & $ff -c $cfg --logo $local --logo-width $w --logo-height $h
 } else {
-  & $ff -c $cfg --logo "$dot\fastfetch\logo.txt"
+  $def = "$dot\fastfetch\logo.$term.txt"   # the default logo, drawn for this terminal
+  if (-not (Test-Path $def)) { $def = "$dot\fastfetch\logo.txt" }
+  & $ff -c $cfg --logo $def
 }

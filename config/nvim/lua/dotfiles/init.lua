@@ -7,6 +7,7 @@ require("dotfiles.keymaps")
 require("dotfiles.autocmds")
 require("dotfiles.terminal").setup()
 require("dotfiles.statusline").setup()
+require("dotfiles.start").setup()   -- `nvim` alone: the devil and a short menu
 
 -- colours before plugins, so the first screen is already themed
 pcall(vim.cmd.colorscheme, "dotfiles")

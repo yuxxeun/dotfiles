@@ -190,7 +190,9 @@ The pixel logo keeps its own colours.
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
 the right. Edit with `dot edit prompt` ([`config/starship.toml`](config/starship.toml)).
 
-**Logo.** The default is a little pixel devil with a trident. `dot logo-style kucing` swaps it for a cat, `dot logo-style synthwave` for a sunset. For your own photo:
+**Logo.** The default is a little pixel devil with a trident, drawn once per terminal
+(`fastfetch/logo.<terminal>.txt`) so it keeps its shape in Windows Terminal, Hyper, VS Code, WezTerm
+and Git Bash alike; Neovim's start screen shows it too. `dot logo-style kucing` swaps it for a cat, `dot logo-style synthwave` for a sunset. For your own photo:
 
 ```powershell
 dot logo ~/Pictures/me.jpg --zoom 1.3 --x 0.6
@@ -215,7 +217,10 @@ Hyper gets a small plugin of ours that sizes a window once, when it opens.
 (a colour scheme of its own, built from `themes.json`, so all 28 themes work) and follows
 `dot theme` while it is open; `:DotTheme` (Space u t) picks one from inside Neovim, for every app.
 Plugins come from lazy.nvim the first time it starts, pinned in `lazy-lock.json`; `dot upgrade`
-updates them. Leader is Space: press it and wait for the list.
+updates them. Leader is Space: press it and wait for the list. `nvim` on its own opens on the
+same pixel devil as the greeting, with a menu (`:DotStart` brings it back).
+
+![Neovim](img/nvim.png)
 
 | Keys | |
 |---|---|
@@ -252,7 +257,7 @@ config/     themes.json (all colours), starship, Windows Terminal, mintty, VS Co
   wezterm/  WezTerm (dotfiles/*.lua)
 packages/   core.txt (always), stacks.txt (optional)
 tests/      Pester tests (Invoke-Pester tests)
-fastfetch/  greeting config, logo and logo tools
+fastfetch/  greeting config, the devil logo (one per terminal) and logo tools
 scripts/    what install.ps1 and `dot` run
 ```
 

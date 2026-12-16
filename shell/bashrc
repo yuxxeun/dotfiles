@@ -86,7 +86,9 @@ _ff() {
     [ -f "${logo%.txt}.size" ] && read -r w h < "${logo%.txt}.size"
     command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" --logo-width "$w" --logo-height "$h" "$@"
   else
-    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.txt" "$@"
+    logo="$DOTFILES/fastfetch/logo.$term.txt"   # the default logo, drawn for this terminal
+    [ -f "$logo" ] || logo="$DOTFILES/fastfetch/logo.txt"
+    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" "$@"
   fi
 }
 has fastfetch && alias fastfetch='_ff'
