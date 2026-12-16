@@ -53,6 +53,11 @@ if (Test-Path $vs) {
 }
 $hy = "$env:APPDATA\Hyper\.hyper.js"
 if (Test-Path $hy) { Check (Select-String -Path $hy -SimpleMatch 'JetBrainsMono Nerd Font' -Quiet) 'Hyper: Nerd Font' 'dot editors' }
+if (Test-Path $hy) {
+  $plug = "$env:APPDATA\Hyper\.hyper_plugins\local\dotfiles-window\index.js"
+  $ok = (Test-Path $plug) -and (Select-String -Path $hy -SimpleMatch '"dotfiles-window"' -Quiet) -and -not (Select-String -Path $hy -SimpleMatch 'hyper-window-size' -Quiet)
+  Check $ok 'Hyper: window size set once per window (a resized window stays)' 'dot editors'
+}
 
 Write-Host "`nGit"
 $gc = Join-Path $HOME '.gitconfig'
@@ -63,15 +68,49 @@ Check $who "default identity$(if ($who) { ": $(git config --global user.name) <$
 $chosen = "$dot\packages\stacks.local"
 $names = if (Test-Path $chosen) { @(Get-Content $chosen | Where-Object { $_ -and -not $_.StartsWith('#') }) } else { @() }
 if ($names) {
-  Write-Host "`nStacks"
-  $cur = $null; $cmds = @{}
-  foreach ($l in Get-Content "$dot\packages\stacks.txt") {
-    if ($l -match '^\[(\w+)\]') { $cur = $Matches[1]; $cmds[$cur] = @() }
-    elseif ($cur -and $l.Trim() -and -not $l.Trim().StartsWith('#')) { $cmds[$cur] += ($l.Trim() -split '\s+')[1] }
-  }
+  $manager = Get-StackManager $dot
+  Write-Host "`nStacks ($manager)"
+  $stacks = Read-Stacks "$dot\packages\stacks.txt"
+  $pins = Read-Pins "$dot\packages\versions.local"
+  $apps = @(foreach ($n in $names) { if ($stacks.Contains($n)) { $stacks[$n].apps } })
+  $have = Get-WingetInstalled @($apps | Where-Object { $_.kind -eq 'winget' } | ForEach-Object { $_.alts.id })
+  $mise = if (@($apps | Where-Object { Test-MiseApp $_ $manager })) { Get-MiseTool } else { $null }
+  $shims = "$env:LOCALAPPDATA\mise\shims"; $bin = "$env:LOCALAPPDATA\dotfiles\bin"
   foreach ($n in $names) {
-    $miss = @($cmds[$n] | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) })
-    Check (-not $miss) "$n$(if ($miss) { " (missing: $($miss -join ', '))" })" "dot stack $n"
+    if (-not $stacks.Contains($n)) { Check $false "$n (no longer in stacks.txt)" "dot stack rm $n"; continue }
+    foreach ($a in $stacks[$n].apps) {
+      $r = Resolve-App $a $pins
+      $want = if ($r.version) { $r.version } elseif ($a.alts.Count -gt 1) { "$($r.label)" } else { 'newest' }
+      $c = Get-Command $a.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
+      if (-not $c) { Check $false "$($a.cmd) missing ($n)" "dot stack $n"; continue }
+      if ($a.kind -eq 'corepack') {
+        $ok = $c.Source.StartsWith($bin, 'OrdinalIgnoreCase')
+        Check $ok "$($a.cmd) $want via Corepack$(if (-not $ok) { ", but $($a.cmd) on PATH is $($c.Source)" })" "dot stack $n, then remove the other $($a.cmd)"
+      }
+      elseif (Test-MiseApp $a $manager) {
+        $spec = (Get-MiseSpec $a $r) -replace '^[^@]+@'
+        $entries = if ($mise) { @($mise.($a.mise)) } else { @() }
+        $e = $entries | Where-Object { $_ -and $_.requested_version -eq $spec } | Select-Object -First 1
+        $left = @($a.alts | Where-Object { $have.ContainsKey($_.id) } | ForEach-Object { "$($_.id) $($have[$_.id])" })
+        if (-not $e) { Check $false "$($a.cmd): picked $spec, not in mise's global config" "dot stack $n" }
+        elseif (-not $e.installed) { Check $false "$($a.cmd): picked $spec, not installed" 'mise install' }
+        elseif (-not $c.Source.StartsWith($shims, 'OrdinalIgnoreCase')) {
+          Check $false "$($a.cmd): picked $spec (mise has $($e.version)), but $($a.cmd) on PATH is $($c.Source)" "open a new terminal$(if ($left) { "; remove the winget copy: winget uninstall --id $(($left[0] -split ' ')[0])" })"
+        }
+        else { Check $true "$($a.cmd) $spec -> $($e.version) (mise)$(if ($left) { "; winget copy left: $($left -join ', ')" })" }
+      }
+      else {
+        $other = @($a.alts | Where-Object { $_.id -ne $r.id -and $have.ContainsKey($_.id) } | Select-Object -First 1)
+        $now = if ($have.ContainsKey($r.id)) { $have[$r.id] }
+        if (-not ($r.chosen -or $r.version)) { Check $true "$($a.cmd)$(if ($now) { " $now" } elseif ($other) { " $($other[0].label) $($have[$other[0].id])" })" }
+        elseif (-not $now) {
+          $is = if ($other) { "installed $($other[0].label) $($have[$other[0].id])" } else { "not installed with winget ($($c.Source))" }
+          Check $false "$($a.cmd): picked $want, $is" "dot stack $n"
+        }
+        elseif ($r.version -and $now -ne $r.version) { Check $false "$($a.cmd): picked $($r.version), installed $now" "dot stack $n" }
+        else { Check $true "$($a.cmd) $now (picked $want)" }
+      }
+    }
   }
 }
 

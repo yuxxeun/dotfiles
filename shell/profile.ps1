@@ -1,6 +1,10 @@
 # ── dotfiles · PowerShell ───────────────────────────────────
 # Dot-sourced from $PROFILE (a small stub written by install.ps1).
 if (-not $env:DOTFILES) { $env:DOTFILES = "$HOME\dotfiles" }
+# Version managers first: mise's shims (node, python, ... per project) and Corepack's pnpm (dotfiles\bin)
+foreach ($d in "$env:LOCALAPPDATA\dotfiles\bin", "$env:LOCALAPPDATA\mise\shims") {
+  if ([IO.Directory]::Exists($d)) { $env:Path = (@($d) + @($env:Path -split ';' | Where-Object { $_ -and $_ -ne $d })) -join ';' }
+}
 # Prompt config with the `dot theme` palette (a generated copy), rebuilt after you edit the prompt or palettes
 $sc = "$env:LOCALAPPDATA\dotfiles\starship.toml"
 $scDate = [IO.File]::GetLastWriteTimeUtc($sc)   # year 1601 when missing
@@ -69,10 +73,13 @@ if (Test-Cmd eza) {
 if (Test-Cmd fastfetch) {
   function ff {
     $cfg = "$env:DOTFILES\fastfetch\config.jsonc"
-    $local = "$env:DOTFILES\fastfetch\logo.local.txt"   # your own photo, not in git
+    # your own photo (not in git), in the version made for this terminal's cell shape
+    $term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
+    $local = "$env:DOTFILES\fastfetch\logo.local.$term.txt"
+    if (-not (Test-Path $local)) { $local = "$env:DOTFILES\fastfetch\logo.local.txt" }
     if (Test-Path $local) {
       $w, $h = 28, 13   # size written by photo2logo.py
-      $sizeFile = "$env:DOTFILES\fastfetch\logo.local.size"
+      $sizeFile = [IO.Path]::ChangeExtension($local, 'size')
       if (Test-Path $sizeFile) { $w, $h = (Get-Content $sizeFile -TotalCount 1).Trim() -split '\s+' }
       fastfetch.exe -c $cfg --logo $local --logo-width $w --logo-height $h @args
     }
@@ -104,6 +111,13 @@ if (-not $env:DOTFILES_GREETED) {
   if ("$un" -match '^\d+$' -and [int]$un -gt 0) {
     Write-Host "  $([char]::ConvertFromUtf32(0xF06B0))  dotfiles: $un update baru di GitHub. Jalankan: dot update`n" -ForegroundColor Yellow
   }
+  # stack updates waiting (dot stack auto), written by the same daily check
+  $sf = "$env:LOCALAPPDATA\dotfiles\stack-updates.txt"
+  if ([IO.File]::Exists($sf)) {
+    $sn, $sl = [IO.File]::ReadAllText($sf).Trim() -split ' ', 2
+    if ("$sn" -match '^[1-9]') { Write-Host "  $([char]::ConvertFromUtf32(0xF06B0))  stack: update $sl. Jalankan: dot stack upgrade`n" -ForegroundColor Yellow }
+  }
+  Remove-Variable sf, sn, sl -ErrorAction SilentlyContinue
   if (-not ("$ut" -match '^\d+$') -or [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$ut -gt 86400) {
     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', "`"$env:DOTFILES\scripts\update-check.ps1`""
   }

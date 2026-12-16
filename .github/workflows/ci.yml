@@ -115,13 +115,84 @@ jobs:
           if ((Get-ItemProperty HKCU:\Console).ColorTable00 -ne 0xF5F1EF) { 'console not Latte'; exit 1 }
           'latte ok'
 
-      - name: Stacks list parses, release lines resolve
+      - name: Pester tests (stack helpers, menu keys, dot stack dry runs)
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser -SkipPublisherCheck
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'tests'; $c.Run.Exit = $true; $c.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $c
+
+  # Real installs: winget versions (pin, downgrade, remove), mise per project, pnpm through Corepack
+  stacks-install:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: winget
+        shell: pwsh
+        run: |
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser -Repository PSGallery
+            Repair-WinGetPackageManager -AllUsers -Latest
+          }
+          winget --version
+          winget source update --disable-interactivity
+
+      - name: stacks.txt ids exist in winget (newer lines are warnings)
+        shell: powershell
+        run: .\scripts\stacks-check.ps1 -Strict
+
+      - name: winget - install, pick a version, go back, remove
         shell: powershell
         run: |
-          .\scripts\packages.ps1
-          $out = .\scripts\packages.ps1 node@22 python@3.12 java@21 dotnet@8 -DryRun 6>&1 | Out-String
-          $out
-          foreach ($id in 'OpenJS.NodeJS.22', 'Python.Python.3.12', 'EclipseAdoptium.Temurin.21.JDK', 'Microsoft.DotNet.SDK.8') {
-            if ($out -notmatch [regex]::Escape($id)) { "$id missing"; exit 1 }
+          $ErrorActionPreference = 'Continue'   # native tools write progress to stderr
+          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "FAIL: $what"; exit 1 } }
+          function Update-Path { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
+          .\scripts\packages.ps1 zig; Update-Path
+          Test-That (Get-Command zig -ErrorAction SilentlyContinue) 'zig installed'
+          .\scripts\packages.ps1 bun@1.2; Update-Path
+          $v = bun --version; Test-That ($v -like '1.2.*') "bun 1.2 ($v)"
+          .\scripts\packages.ps1 bun@1.1; Update-Path
+          $v = bun --version; Test-That ($v -like '1.1.*') "bun back to 1.1 ($v)"
+          Test-That (Select-String packages\versions.local -Pattern 'Oven-sh\.Bun\s+1\.1\.' -Quiet) 'bun 1.1 remembered'
+          .\scripts\packages.ps1 rm bun -Yes; Update-Path
+          Test-That (-not (Get-Command bun -ErrorAction SilentlyContinue)) 'bun uninstalled'
+          Test-That ((Get-Content packages\stacks.local) -notcontains 'bun') 'bun no longer kept'
+          Test-That (-not (Select-String packages\versions.local -Pattern 'Oven-sh' -Quiet -ErrorAction SilentlyContinue)) 'bun pin dropped'
+
+      - name: mise - a Node version per project, pnpm through Corepack
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'   # native tools write progress to stderr
+          function Test-That($ok, $what) { if ($ok) { "ok: $what" } else { "FAIL: $what"; exit 1 } }
+          # like a new terminal: mise's shims and dotfiles\bin before the runner's own Node
+          function Update-Path {
+            $pre = @("$env:LOCALAPPDATA\dotfiles\bin", "$env:LOCALAPPDATA\mise\shims") | Where-Object { Test-Path $_ }
+            $env:Path = (@($pre) + [Environment]::GetEnvironmentVariable('Path', 'Machine') + [Environment]::GetEnvironmentVariable('Path', 'User')) -join ';'
           }
-          if (Test-Path .\packages\versions.local) { 'dry run wrote versions.local'; exit 1 }
+          .\scripts\packages.ps1 manager mise
+          .\scripts\packages.ps1 node@22; Update-Path
+          $v = node --version; Test-That ($v -like 'v22.*') "node 22 from mise ($v)"
+          Test-That ((Get-Command node).Source -like "$env:LOCALAPPDATA\mise\shims\*") "node is mise's shim ($((Get-Command node).Source))"
+          $p = Join-Path $env:RUNNER_TEMP 'p20'; New-Item -ItemType Directory -Force $p | Out-Null
+          Set-Content "$p\.node-version" '20'
+          Push-Location $p
+          mise install 2>&1 | Out-Null
+          $v = node --version; Test-That ($v -like 'v20.*') ".node-version 20 in its folder ($v)"
+          Pop-Location
+          $v = node --version; Test-That ($v -like 'v22.*') "node 22 again outside it ($v)"
+          $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
+          Test-That ((Get-Command pnpm).Source -like "$env:LOCALAPPDATA\dotfiles\bin\*") "pnpm is Corepack's ($((Get-Command pnpm).Source))"
+          $v = pnpm --version; Test-That ($v -match '^\d+\.') "pnpm runs ($v)"
+          $q = Join-Path $env:RUNNER_TEMP 'pnpm9'; New-Item -ItemType Directory -Force $q | Out-Null
+          Set-Content "$q\package.json" '{ "name": "p", "private": true, "packageManager": "pnpm@9.15.0" }'
+          Push-Location $q
+          $v = pnpm --version; Test-That ($v -eq '9.15.0') "package.json packageManager picks pnpm 9.15.0 ($v)"
+          Pop-Location
+          $d = .\scripts\doctor.ps1 6>&1 | Out-String; $d
+          Test-That ($d -match 'node 22 -> 22\.') 'doctor shows node 22 from mise'
+          .\scripts\packages.ps1 rm node -Yes
+          $j = (mise ls --global --json) -join ''
+          Test-That (-not ($j -and (($j | ConvertFrom-Json).PSObject.Properties.Name -contains 'node'))) 'node gone from mise global config'

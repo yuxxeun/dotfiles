@@ -47,14 +47,19 @@ deps:
 
 # ── Logo ──────────────────────────────────────────────────────
 
-# photo -> pixel-art logo. Extra options: --zoom 1.3 --x 0.7 --y 0.4 --cols 28 --rows 13 --tones 6 --round
+# photo -> square pixel-art logo: shows every style (natural retro pico8 gameboy theme synthwave grey) and asks. Options: --style retro --smooth 2 --fine --zoom 1.3 --x 0.7 --y 0.4 --round
 logo image *args:
     Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' {{args}}
     & '{{dot}}\scripts\show.ps1'
 
-# same, but keep the photo's colours
-logo-color image *args:
-    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --colors 12 {{args}}
+# same, in Catppuccin grey tones (--tones 6 for fewer)
+logo-grey image *args:
+    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --style grey {{args}}
+    & '{{dot}}\scripts\show.ps1'
+
+# remake the photo logo with the same photo and options; add e.g. --style pico8 or --style ask to change the style
+logo-redo *args:
+    python '{{ff}}\photo2logo.py' --redo {{args}}
     & '{{dot}}\scripts\show.ps1'
 
 # back to the default logo (drops the photo logo)
@@ -83,6 +88,11 @@ font-size size="auto":
     & '{{dot}}\scripts\font-size.ps1' {{size}}
     & '{{dot}}\install.ps1' -SkipPackages -SkipFont
 
+# size a new window opens at, in characters, the same on every screen: auto (125x20) or e.g. 140x30
+window-size size="auto":
+    & '{{dot}}\scripts\font-size.ps1' -Window '{{size}}'
+    & '{{dot}}\install.ps1' -SkipPackages -SkipFont
+
 # install the font for all users, so terminals run as Administrator show icons (asks for admin)
 font-admin:
     Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "{{dot}}\scripts\font-system.ps1" -Source "{{env_var('LOCALAPPDATA')}}\Microsoft\Windows\Fonts"'
@@ -101,9 +111,13 @@ edit what="prompt":
 
 # ── Apps ──────────────────────────────────────────────────────
 
-# language stacks: no name opens a menu (stacks, then versions); or  dot stack node@22 python@3.12 bun   (list, all)
+# language stacks: no name opens a menu; or  node@22 bun | list | upgrade [pnpm] [latest] | rm <stack> | auto | manager
 stack *names:
     & '{{dot}}\scripts\packages.ps1' {{names}}
+
+# check packages/stacks.txt against winget: ids that are gone, newer release lines
+stack-check:
+    & '{{dot}}\scripts\stacks-check.ps1'
 
 # install an app and remember it, e.g.  dot add-app BurntSushi.ripgrep.MSVC rg
 add-app id cmd:

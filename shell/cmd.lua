@@ -2,6 +2,19 @@
 -- (Not named clink.lua: Clink skips a script with that name.)
 -- Same prompt, aliases and greeting as bash / PowerShell.
 local dot = os.getenv("DOTFILES") or (os.getenv("USERPROFILE") .. "\\dotfiles")
+-- version managers first: mise's shims (node, python, ... per project) and Corepack's pnpm (dotfiles\bin)
+do
+  local lad = os.getenv("LOCALAPPDATA") or ""
+  for _, d in ipairs({ lad .. "\\dotfiles\\bin", lad .. "\\mise\\shims" }) do
+    if os.isdir(d) then
+      local parts = { d }
+      for part in (os.getenv("PATH") or ""):gmatch("[^;]+") do
+        if part:lower() ~= d:lower() then table.insert(parts, part) end
+      end
+      os.setenv("PATH", table.concat(parts, ";"))
+    end
+  end
+end
 -- prompt config with the `dot theme` palette (generated copy; bash/PowerShell/dot apply refresh it)
 local themed = (os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\starship.toml"
 local tf = io.open(themed, "r")
@@ -44,12 +57,16 @@ if not greeted or greeted == "" or fresh_window() then
   -- wipe cmd's "Microsoft Windows [Version...]" banner, however cmd was started
   io.write("\27[2J\27[3J\27[H")
   io.flush()
-  local logo, size = dot .. "\\fastfetch\\logo.local.txt", ""   -- your own photo, not in git
+  -- your own photo (not in git), in the version made for this terminal's cell shape
+  local tp = (os.getenv("TERM_PROGRAM") or ""):lower()
+  local term = (tp == "hyper" or tp == "vscode" or tp == "mintty") and tp or "wt"
+  local logo, size = dot .. "\\fastfetch\\logo.local." .. term .. ".txt", ""
   local f = io.open(logo, "r")
+  if not f then logo = dot .. "\\fastfetch\\logo.local.txt"; f = io.open(logo, "r") end
   if f then
     f:close()
     local w, h = 28, 13   -- size written by photo2logo.py
-    local sf = io.open(dot .. "\\fastfetch\\logo.local.size", "r")
+    local sf = io.open((logo:gsub("%.txt$", ".size")), "r")
     if sf then w, h = sf:read("*n", "*n"); sf:close() end
     size = " --logo-width " .. (w or 28) .. " --logo-height " .. (h or 13)
   else
@@ -63,6 +80,15 @@ if not greeted or greeted == "" or fresh_window() then
   ut, un = tonumber(ut) or 0, tonumber(un) or 0
   if un > 0 then
     io.write("\27[33m  \243\176\154\176  dotfiles: " .. un .. " update baru di GitHub. Jalankan: dot update\27[0m\n\n")
+  end
+  -- stack updates waiting (dot stack auto), written by the same daily check
+  local sf = io.open((os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\stack-updates.txt", "r")
+  if sf then
+    local sn, sl = (sf:read("*l") or ""):match("^(%d+)%s+(.*)$")
+    sf:close()
+    if sn and tonumber(sn) > 0 then
+      io.write("\27[33m  \243\176\154\176  stack: update " .. sl .. ". Jalankan: dot stack upgrade\27[0m\n\n")
+    end
   end
   if os.time() - ut > 86400 then
     os.execute('start "" /b powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' .. dot .. '\\scripts\\update-check.ps1" >nul 2>&1')

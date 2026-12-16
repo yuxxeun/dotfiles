@@ -31,9 +31,11 @@ if (-not $ff) {
 }
 if ($ff -isnot [string]) { $ff = $ff.Source }
 
+$term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
+if (Test-Path "$dot\fastfetch\logo.local.$term.txt") { $local = "$dot\fastfetch\logo.local.$term.txt" }   # made for this terminal
 if (Test-Path $local) {
   $w, $h = 28, 13
-  $size = "$dot\fastfetch\logo.local.size"
+  $size = [IO.Path]::ChangeExtension($local, 'size')
   if (Test-Path $size) { $w, $h = (Get-Content $size -TotalCount 1).Trim() -split '\s+' }
   & $ff -c $cfg --logo $local --logo-width $w --logo-height $h
 } else {

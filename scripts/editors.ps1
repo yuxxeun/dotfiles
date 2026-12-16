@@ -60,16 +60,26 @@ if ($hyper) {
   foreach ($p in $h.PSObject.Properties) {
     $t = [regex]::Replace($t, "(?m)^(\s*$($p.Name):\s*)[^\r\n]*?(,?\s*(//[^\r\n]*)?)$", { param($m) $m.Groups[1].Value + $p.Value + ',' }, 'None')
   }
-  # starting window (hyper-window-size plugin), in pixels, centred on the screen
-  $win = "hyperWindowSize: {`n            width: $($fit.Width),`n            height: $($fit.Height),`n            startX: $($fit.X),`n            startY: $($fit.Y)`n        },"
-  if ($t -match 'hyperWindowSize\s*:\s*\{') { $t = [regex]::Replace($t, 'hyperWindowSize\s*:\s*\{[^}]*\},?', { param($m) $win }) }
+  # The size a window opens at, in pixels, centred on the screen. Set by our own local plugin
+  # (config/hyper-window.js), once per window: a window you resize by hand keeps its size.
+  # It replaces hyper-window-size, which set the size again on every config reload and new tab.
+  $plug = "$(Split-Path $hyper)\.hyper_plugins\local\dotfiles-window"
+  New-Item -ItemType Directory -Force $plug | Out-Null
+  Copy-Item "$dot\config\hyper-window.js" "$plug\index.js" -Force
+  $win = "dotfilesWindow: {`n            width: $($fit.Width),`n            height: $($fit.Height),`n            x: $($fit.X),`n            y: $($fit.Y)`n        },"
+  $t = [regex]::Replace($t, '[ \t]*hyperWindowSize\s*:\s*\{[^}]*\},?[ \t]*\r?\n?', '')
+  $t = [regex]::Replace($t, '"hyper-window-size"\s*,?\s*', '')
+  if ($t -match 'dotfilesWindow\s*:\s*\{') { $t = [regex]::Replace($t, 'dotfilesWindow\s*:\s*\{[^}]*\},?', { param($m) $win }) }
   else { $t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        $win" }, 'None') }
-  if ($t -notmatch 'hyper-window-size') { $t = $t -replace '(?m)^(\s*plugins:\s*\[)', '$1"hyper-window-size", ' }
+  if ($t -notmatch '"dotfiles-window"') {
+    if ($t -match '(?m)^\s*localPlugins:\s*\[') { $t = [regex]::Replace($t, '(?m)^(\s*localPlugins:\s*\[)', '$1"dotfiles-window", ') }
+    else { $t = [regex]::Replace($t, '(?m)^(\s*plugins:\s*\[[^\]]*\],?)', "`$1`n    localPlugins: [`"dotfiles-window`"],") }
+  }
   function Set-HyperKey($name, $value) {   # replace `name: ...,` in the config, or add it at the top
     if ($t -match "(?m)^\s*$($name)\s*:") { $script:t = [regex]::Replace($t, "(?m)^(\s*$($name)\s*:\s*)[^\r\n]*", { param($m) $m.Groups[1].Value + "$value," }) }
     else { $script:t = [regex]::Replace($t, '(config:\s*\{)', { param($m) $m.Value + "`n        ${name}: $value," }, 'None') }
   }
-  $t = [regex]::Replace($t, '(localPlugins:\s*\[)[^\]]*@catppuccin/hyper[^\]]*\]', '$1]')   # put there by mistake before
+  $t = [regex]::Replace($t, '(localPlugins:\s*\[[^\]]*?)"@catppuccin/hyper[^"]*"\s*,?\s*', '$1')   # put there by mistake before
   if ($th.Catppuccin) {
     # the @catppuccin/hyper plugin paints the window in the chosen flavour
     Set-HyperKey 'theme' "'catppuccin-$($th.Key)'"

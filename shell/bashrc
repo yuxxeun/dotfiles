@@ -4,6 +4,10 @@
 # C:\Users\x\AppData\Local -> /c/Users/x/AppData/Local in pure bash (cygpath costs a process, ~150 ms)
 _drv="${LOCALAPPDATA:0:1}"; _lad="${LOCALAPPDATA:2}"; _lad="/${_drv,,}${_lad//\\//}"; unset _drv
 export PATH="$PATH:$_lad/Microsoft/WinGet/Links:/c/Program Files/starship/bin:/c/Program Files/fzf/bin"
+# version managers first: mise's shims (node, python, ... per project) and Corepack's pnpm (dotfiles/bin)
+for _d in "$_lad/dotfiles/bin" "$_lad/mise/shims"; do
+  if [ -d "$_d" ]; then _p=":$PATH:"; _p="${_p//:$_d:/:}"; _p="${_p#:}"; PATH="$_d:${_p%:}"; fi
+done; unset _d _p
 # Prompt config with the `dot theme` palette (a generated copy of config/starship.toml);
 # rebuilt here only after you edit the prompt or the palettes
 _sc="$_lad/dotfiles/starship.toml"
@@ -71,11 +75,16 @@ fi
 has bat  && alias cat='bat --paging=never --style=plain'
 has wget || alias wget='curl -LO --progress-bar'
 # logo.local.txt (your own photo, not in git) wins over the default logo
+# (photo logos come in one version per terminal: cells are taller in some)
 _ff() {
-  if [ -f "$DOTFILES/fastfetch/logo.local.txt" ]; then   # photo logo; size written by photo2logo.py
+  local term logo
+  case "${TERM_PROGRAM,,}" in hyper|vscode|mintty) term="${TERM_PROGRAM,,}" ;; *) term=wt ;; esac
+  logo="$DOTFILES/fastfetch/logo.local.$term.txt"
+  [ -f "$logo" ] || logo="$DOTFILES/fastfetch/logo.local.txt"
+  if [ -f "$logo" ]; then   # photo logo; size written by photo2logo.py
     local w=28 h=13
-    [ -f "$DOTFILES/fastfetch/logo.local.size" ] && read -r w h < "$DOTFILES/fastfetch/logo.local.size"
-    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.local.txt" --logo-width "$w" --logo-height "$h" "$@"
+    [ -f "${logo%.txt}.size" ] && read -r w h < "${logo%.txt}.size"
+    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" --logo-width "$w" --logo-height "$h" "$@"
   else
     command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$DOTFILES/fastfetch/logo.txt" "$@"
   fi
@@ -115,6 +124,11 @@ _dot_update_note() {
   case $n in ''|*[!0-9]*) n=0 ;; esac
   case $t in ''|*[!0-9]*) t=0 ;; esac
   (( n > 0 )) && printf '\e[33m  \U000F06B0  dotfiles: %s update baru di GitHub. Jalankan: dot update\e[0m\n\n' "$n"
+  # stack updates waiting (dot stack auto), written by the same daily check
+  local sf="$_lad/dotfiles/stack-updates.txt" sn=0 sl=
+  [ -f "$sf" ] && read -r sn sl < "$sf"
+  case $sn in ''|*[!0-9]*) sn=0 ;; esac
+  (( sn > 0 )) && printf '\e[33m  \U000F06B0  stack: update %s. Jalankan: dot stack upgrade\e[0m\n\n' "$sl"
   if (( EPOCHSECONDS - t > 86400 )); then
     ( powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$DOTFILES/scripts/update-check.ps1" >/dev/null 2>&1 & )
   fi
