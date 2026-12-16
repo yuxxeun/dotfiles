@@ -15,7 +15,7 @@ which one. Styles:
 
 The logo is 14 rows tall (as tall as the info beside it) and square (1:1) on screen. Terminals
 draw a character cell at different heights, so one version is written per terminal (Windows
-Terminal, Hyper, VS Code, Git Bash's mintty) and the greeting picks the one for where it runs.
+Terminal, Hyper, VS Code, WezTerm, Git Bash's mintty) and the greeting picks the one for where it runs.
 Files: fastfetch/logo.local.* (git-ignored: personal photos stay on this machine). Delete them
 (`dot logo-reset`) to go back to the default logo.
 
@@ -65,6 +65,8 @@ def cell_aspect(term):
         lh = 1.32 * setting("config/hyper.json", r'"lineHeight"\s*:\s*"?([\d.]+)', 1.2)
     elif term == "vscode":
         lh = 1.32 * setting("config/vscode.json", r'"terminal\.integrated\.lineHeight"\s*:\s*([\d.]+)', 1.2)
+    elif term == "wezterm":   # WezTerm's row: 1.055 em x line_height (measured: 11.0 x 23.2 px cells at 1.2)
+        lh = 1.055 * setting("config/wezterm/dotfiles/init.lua", r"^config\.line_height\s*=\s*([\d.]+)", 1.2)
     elif term == "mintty":    # the font's own height + mintty's extra pixels
         pt = setting("config/minttyrc", r"^FontHeight=(\d+)", 14)
         lh = 1.32 + setting("config/minttyrc", r"^RowSpacing=(\d+)", 0) / (pt * 4 / 3)
@@ -73,11 +75,11 @@ def cell_aspect(term):
     return lh / 2 / 0.6
 
 
-TERMS = ("wt", "hyper", "vscode", "mintty")
+TERMS = ("wt", "hyper", "vscode", "wezterm", "mintty")
 
 
 def this_terminal():
-    """Which terminal this runs in. TERM_PROGRAM is set by Hyper, VS Code and mintty; anything
+    """Which terminal this runs in. TERM_PROGRAM is set by Hyper, VS Code, WezTerm and mintty; anything
     else (Windows Terminal, including Git Bash inside it) counts as Windows Terminal."""
     p = os.environ.get("TERM_PROGRAM", "").lower()
     return p if p in TERMS else "wt"

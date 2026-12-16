@@ -59,7 +59,7 @@ if not greeted or greeted == "" or fresh_window() then
   io.flush()
   -- your own photo (not in git), in the version made for this terminal's cell shape
   local tp = (os.getenv("TERM_PROGRAM") or ""):lower()
-  local term = (tp == "hyper" or tp == "vscode" or tp == "mintty") and tp or "wt"
+  local term = (tp == "hyper" or tp == "vscode" or tp == "wezterm" or tp == "mintty") and tp or "wt"
   local logo, size = dot .. "\\fastfetch\\logo.local." .. term .. ".txt", ""
   local f = io.open(logo, "r")
   if not f then logo = dot .. "\\fastfetch\\logo.local.txt"; f = io.open(logo, "r") end

@@ -33,6 +33,9 @@ foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\Windo
 }
 Check (Test-Path ~/.minttyrc) '~/.minttyrc (Git Bash window)' 'just apply'
 Check ((Test-Path ~/.vimrc) -and (Select-String -Path ~/.vimrc -SimpleMatch 'config/vimrc' -Quiet)) '~/.vimrc (vim, no flashing bell)' 'just apply'
+$nvimInit = "$env:LOCALAPPDATA\nvim\init.lua"
+Check ((Test-Path $nvimInit) -and (Select-String -Path $nvimInit -SimpleMatch (($dot -replace '\\', '/') + '/config/nvim') -Quiet)) 'Neovim config (config/nvim)' 'just apply'
+Check ((Test-Path ~/.wezterm.lua) -and (Select-String -Path ~/.wezterm.lua -SimpleMatch ($dot -replace '\\', '/') -Quiet)) '~/.wezterm.lua (WezTerm, config/wezterm)' 'just apply'
 
 Write-Host "`nWindows Terminal"
 $wt = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"

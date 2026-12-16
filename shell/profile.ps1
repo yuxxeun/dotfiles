@@ -74,7 +74,7 @@ if (Test-Cmd fastfetch) {
   function ff {
     $cfg = "$env:DOTFILES\fastfetch\config.jsonc"
     # your own photo (not in git), in the version made for this terminal's cell shape
-    $term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
+    $term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|wezterm|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
     $local = "$env:DOTFILES\fastfetch\logo.local.$term.txt"
     if (-not (Test-Path $local)) { $local = "$env:DOTFILES\fastfetch\logo.local.txt" }
     if (Test-Path $local) {

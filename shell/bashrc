@@ -78,7 +78,7 @@ has wget || alias wget='curl -LO --progress-bar'
 # (photo logos come in one version per terminal: cells are taller in some)
 _ff() {
   local term logo
-  case "${TERM_PROGRAM,,}" in hyper|vscode|mintty) term="${TERM_PROGRAM,,}" ;; *) term=wt ;; esac
+  case "${TERM_PROGRAM,,}" in hyper|vscode|wezterm|mintty) term="${TERM_PROGRAM,,}" ;; *) term=wt ;; esac
   logo="$DOTFILES/fastfetch/logo.local.$term.txt"
   [ -f "$logo" ] || logo="$DOTFILES/fastfetch/logo.local.txt"
   if [ -f "$logo" ]; then   # photo logo; size written by photo2logo.py

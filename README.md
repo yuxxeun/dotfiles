@@ -32,10 +32,12 @@ The folder can be anywhere. Flags: `-SkipPackages`, `-SkipFont`, `-SkipTerminal`
 
 ## What you get
 
-- **Apps** from [`packages/core.txt`](packages/core.txt): starship, fastfetch, eza, bat, fzf, zoxide, clink, just, and more
+- **Apps** from [`packages/core.txt`](packages/core.txt): starship, fastfetch, eza, bat, fzf, zoxide, clink, just, Neovim, WezTerm, and more
 - **Font** for your user and for all users, so admin windows show icons too
-- **One prompt** in bash, PowerShell 5.1/7 and cmd, with the same aliases and greeting
-- **One theme** in Windows Terminal, the Git Bash window, the classic console, VS Code and Hyper, from one palette
+- **One prompt** in bash, PowerShell 5.1/7 and cmd, with the same aliases and greeting (and Tab completion for `dot` in cmd)
+- **One theme** in Windows Terminal, WezTerm, the Git Bash window, the classic console, VS Code, Hyper and Neovim, from one palette
+- **Neovim** set up in Lua: find files, git signs, language servers, completion, a floating terminal
+- **WezTerm** set up in Lua, as a second terminal next to Windows Terminal
 - **Git** defaults and aliases ([`config/gitconfig`](config/gitconfig)), plus a name/email per folder
 - **Language stacks** if you want them: the installer asks once, `dot stack` adds more later
 
@@ -54,7 +56,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot theme nord` | switch the colour theme: 28 to pick from, dark and light (`dot theme` shows them) |
 | `dot upgrade` | update the managed apps with winget |
 | `dot clean` | free disk space: package caches, old temp files, Recycle Bin (asks first) |
-| `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, ... |
+| `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `nvim`, `wezterm`, ... |
 | `dot font-size 15` | font size on this machine (`auto` fits the screen, the default) |
 | `dot window-size 125x20` | size new windows open at, in characters (the default; same on every screen) |
 | `dot logo <image>` | turn a photo into a pixel-art greeting logo: pick a style from previews |
@@ -183,12 +185,12 @@ dot identity                                                       # list, and w
 Everything after `tokyonight` in the dark list, plus `flexoki-light`, `lupine` and `white`, comes from
 [Omarchy](https://github.com/basecamp/omarchy)’s theme set (`dot theme` marks them). The colours live in [`config/themes.json`](config/themes.json)
 only; the choice is per machine. VS Code gets the matching theme extension (Catppuccin for themes that have none).
-The pixel-cat logo keeps its own colours.
+The pixel logo keeps its own colours.
 
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
 the right. Edit with `dot edit prompt` ([`config/starship.toml`](config/starship.toml)).
 
-**Logo.** The default is a pixel cat. `dot logo-style synthwave` swaps it for a sunset. For your own photo:
+**Logo.** The default is a little pixel devil with a trident. `dot logo-style kucing` swaps it for a cat, `dot logo-style synthwave` for a sunset. For your own photo:
 
 ```powershell
 dot logo ~/Pictures/me.jpg --zoom 1.3 --x 0.6
@@ -205,17 +207,49 @@ photo and options, e.g. after `dot font-size`. Photo logos stay on
 your machine (`fastfetch/logo.local.*` is git-ignored).
 
 **Window size.** New windows open centred at 125 x 20 characters on every screen (Windows Terminal,
-Git Bash, Hyper, the console); `dot window-size 140x30` changes that on this machine, `dot window-size`
+Git Bash, Hyper, WezTerm, the console); `dot window-size 140x30` changes that on this machine, `dot window-size`
 goes back. Only a screen too small for it gets fewer. A window you resize by hand keeps its size:
 Hyper gets a small plugin of ours that sizes a window once, when it opens.
+
+**Neovim.** [`config/nvim`](config/nvim) (`dot edit nvim`). It starts with the colours of `dot theme`
+(a colour scheme of its own, built from `themes.json`, so all 28 themes work) and follows
+`dot theme` while it is open; `:DotTheme` (Space u t) picks one from inside Neovim, for every app.
+Plugins come from lazy.nvim the first time it starts, pinned in `lazy-lock.json`; `dot upgrade`
+updates them. Leader is Space: press it and wait for the list.
+
+| Keys | |
+|---|---|
+| `Space Space` / `Space f g` | find a file / text in files |
+| `Space f r` / `Space f b` | recent files / open buffers |
+| `-` / `Space e` | the folder as a buffer: rename, move, delete by editing lines (oil) |
+| `Ctrl+\` | floating terminal, keeps running while hidden |
+| `gd`, `K`, `grn`, `gra`, `grr` | definition, hover, rename, code action, references |
+| `Space c f` | format |
+| `]h` / `[h`, `Space g p`, `Space g b` | next/previous change, preview it, who wrote this line |
+| `Space w`, `Ctrl+s` | save |
+
+Language servers: Lua's and a few for config files come along, plus those for the stacks you
+picked with `dot stack` (TypeScript for node, Pyright for python, gopls for go, ...); `:Mason`
+installs more. With the tree-sitter CLI and a C compiler (`dot stack cpp`) it also builds syntax
+trees for more languages.
+
+**WezTerm.** [`config/wezterm`](config/wezterm) (`dot edit wezterm`): the theme, font, font size and
+window size of the other terminals, read straight from this repo, so `dot theme` re-colours an
+open window at once. Keys follow Windows Terminal: `Ctrl+Shift+T` tab, `Alt+Shift+=` / `Alt+Shift+-`
+split, `Alt+arrows` move between panes, `Ctrl+C` copies a selection (else interrupts), `Ctrl+V`
+pastes, `Ctrl+Shift+O` opens PowerShell, Git Bash or cmd, `Ctrl+Shift+K` picks a theme. Tabs show
+the program's icon and the folder. Your own settings go in `~/.wezterm.local.lua`
+(`return function(config) config.font_size = 15 end`).
 
 **Per machine.** `~/.bashrc.local` and `~/.profile.local.ps1` load if they exist and aren't tracked.
 
 ## Layout
 
 ```text
-shell/      bashrc, profile.ps1 (PowerShell), cmd.lua + aliases.doskey (cmd)
+shell/      bashrc, profile.ps1 (PowerShell), cmd.lua + aliases.doskey + dot-complete.lua (cmd)
 config/     themes.json (all colours), starship, Windows Terminal, mintty, VS Code, Hyper, git, vim
+  nvim/     Neovim (init.lua, lua/dotfiles/*, colors/dotfiles.lua)
+  wezterm/  WezTerm (dotfiles/*.lua)
 packages/   core.txt (always), stacks.txt (optional)
 tests/      Pester tests (Invoke-Pester tests)
 fastfetch/  greeting config, logo and logo tools

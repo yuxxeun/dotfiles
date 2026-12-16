@@ -11,3 +11,5 @@ ajeetdsouza.zoxide          zoxide
 chrisant996.Clink           clink
 Casey.Just                  just
 Python.Python.3.12          python
+Neovim.Neovim               nvim
+wez.wezterm                 wezterm

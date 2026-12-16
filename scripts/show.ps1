@@ -31,7 +31,7 @@ if (-not $ff) {
 }
 if ($ff -isnot [string]) { $ff = $ff.Source }
 
-$term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
+$term = if ("$env:TERM_PROGRAM" -match '^(hyper|vscode|wezterm|mintty)$') { $env:TERM_PROGRAM.ToLower() } else { 'wt' }
 if (Test-Path "$dot\fastfetch\logo.local.$term.txt") { $local = "$dot\fastfetch\logo.local.$term.txt" }   # made for this terminal
 if (Test-Path $local) {
   $w, $h = 28, 13

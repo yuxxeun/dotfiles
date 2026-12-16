@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: shellcheck (bash)
         run: shellcheck -s bash --severity=error shell/bashrc
-      - name: Lua syntax (cmd / Clink)
+      - name: Lua syntax (Clink, Neovim, WezTerm)
         run: |
           sudo apt-get install -y -qq lua5.4 >/dev/null
-          luac5.4 -p shell/cmd.lua
+          git ls-files '*.lua' | xargs -n1 luac5.4 -p
       - name: JSON files parse
         run: |
           for f in config/*.json; do python3 -m json.tool "$f" >/dev/null || { echo "bad JSON: $f"; exit 1; }; done
@@ -114,6 +114,40 @@ jobs:
           if (-not (Select-String -Path "$HOME\.minttyrc" -SimpleMatch 'BackgroundColour=239,241,245' -Quiet)) { 'mintty not Latte'; exit 1 }
           if ((Get-ItemProperty HKCU:\Console).ColorTable00 -ne 0xF5F1EF) { 'console not Latte'; exit 1 }
           'latte ok'
+
+      - name: Neovim - the config loads, every theme colours it, the statusline draws
+        shell: pwsh
+        run: |
+          choco install neovim -y --no-progress | Out-Null
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
+          $env:DOTFILES = "$PWD"; $env:DOTFILES_NO_PLUGINS = '1'
+          $out = nvim --headless -l .github/nvim-check.lua 2>&1
+          $out
+          if ($LASTEXITCODE -ne 0) { "::error::Neovim config check failed"; exit 1 }
+
+      - name: Neovim - plugins install and load
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
+          $env:DOTFILES = "$PWD"
+          nvim --headless '+Lazy! sync' +qa 2>&1 | Out-Null
+          $out = nvim --headless config/nvim/lua/dotfiles/theme.lua '+lua vim.defer_fn(function() local e = vim.v.errmsg; if e ~= "" then io.stderr:write("error: " .. e .. "\n"); vim.cmd("cq 1") else io.stdout:write("loaded: " .. #require("lazy").plugins() .. " plugins\n"); vim.cmd("qa!") end end, 3000)' 2>&1
+          $out
+          if ($LASTEXITCODE -ne 0 -or -not ($out -match 'loaded: \d+ plugins')) { "::error::Neovim plugins did not load cleanly"; exit 1 }
+
+      - name: WezTerm - the config loads with a dark and a light theme
+        shell: pwsh
+        run: |
+          choco install wezterm -y --no-progress | Out-Null
+          $wez = Get-ChildItem "$env:ProgramFiles\WezTerm\wezterm.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $wez) { $wez = Get-Command wezterm -ErrorAction Stop }
+          foreach ($t in 'retro-82', 'latte') {
+            .\scripts\theme.ps1 $t | Out-Null
+            # ls-fonts evaluates the whole config (a Lua error is logged as ERROR) and shows the font it picked
+            $out = & $wez.FullName --config-file "$HOME\.wezterm.lua" ls-fonts 2>&1 | Out-String
+            if ($out -match 'ERROR') { $out; "::error::WezTerm config failed with $t"; exit 1 }
+            "$t ok"
+          }
 
       - name: Pester tests (stack helpers, menu keys, dot stack dry runs)
         shell: pwsh

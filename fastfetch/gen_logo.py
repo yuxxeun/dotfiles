@@ -1,6 +1,7 @@
 """Generate fastfetch/logo.txt, the default greeting logo, in half-block truecolor art.
-Styles: kucing (default, a Catppuccin cat) and synthwave (a retro sunset).
-Run:  python gen_logo.py [--style kucing|synthwave] [preview.png]
+Styles: iblis (default, a little horned devil with a trident), kucing (a Catppuccin cat) and
+synthwave (a retro sunset).
+Run:  python gen_logo.py [--style iblis|kucing|synthwave] [preview.png]
 """
 import math, sys, os
 
@@ -85,9 +86,119 @@ def cat_pixel(x, y):
                 if abs(py - (wy + slope * ((px - cx) * side - 9))) < 0.5: return WHISKER
     return None
 
-STYLES = {"kucing": cat_pixel, "synthwave": pixel}
 
-def render(fn=cat_pixel):
+# --- iblis: a small horned devil with a trident (the default) ---------------------------------
+# Drawn from shapes, then outlined, so every part reads at 2 pixels per text row.
+D_RED, D_SHADE, D_LIGHT = hexc("#e0404b"), hexc("#9e1f33"), hexc("#ff8080")
+D_OUTLINE = hexc("#2b0a12")
+D_HORN, D_HORN_SHADE = hexc("#f5deb3"), hexc("#b8875a")
+D_EYE, D_PUPIL = hexc("#ffd84d"), hexc("#120609")
+D_FANG = hexc("#fff4e6")
+D_STEEL, D_STEEL_SHADE = hexc("#cdd3e6"), hexc("#7c86a6")
+D_HOOF = hexc("#3a2026")
+
+def _seg(px, py, ax, ay, bx, by):
+    """distance from (px, py) to the segment a-b, and where along it (0..1)"""
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy)), t
+
+def _horn(px, py, side):
+    """a horn curving up and out from the top of the head"""
+    pts = [(14 + side * 4.5, 7.5), (14 + side * 7.2, 4.6), (14 + side * 8.4, 1.9), (14 + side * 8.0, 0.2)]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        d, t = _seg(px, py, a[0], a[1], b[0], b[1])
+        width = 1.9 - (i + t) * 0.55                    # thick at the root, sharp at the tip
+        if d <= width:
+            # bone-coloured, darker along the outer edge and at the root
+            cx = a[0] + t * (b[0] - a[0])
+            outer = (px - cx) * side > 0.15 and d > width * 0.35
+            return D_HORN_SHADE if outer or (i == 0 and t < 0.25) else D_HORN
+    return None
+
+def _trident(px, py):
+    x = 27.5
+    if abs(px - x) <= 0.5 and 3.5 <= py <= 29.5: return D_STEEL_SHADE if py > 20 else D_STEEL
+    if 3.5 <= py <= 4.5 and 25 <= px <= 30: return D_STEEL                   # crossbar
+    for prong in (25.5, 27.5, 29.5):                                          # three prongs, pointed
+        if abs(px - prong) <= 0.5 and 1.5 <= py <= 4.5: return D_STEEL
+        if abs(px - prong) <= 0.5 and 0.5 <= py < 1.5 and prong == 27.5: return D_STEEL
+    if 0.5 <= py < 1.5 and (abs(px - 25) <= 0.5 or abs(px - 30) <= 0.5): return D_STEEL       # barbs
+    return None
+
+def _tail(px, py):
+    """tail from the back, curling up on the left, arrow tip"""
+    if 13.5 <= py <= 16.5 and abs(px - 2.5) <= (py - 13.5) * 0.8 + 0.5: return D_RED   # arrow head
+    for a, b in (((9, 26), (4, 25)), ((4, 25), (2.5, 22)), ((2.5, 22), (2.5, 17))):
+        d, _ = _seg(px, py, a[0], a[1], b[0], b[1])
+        if d <= 0.75: return D_SHADE
+    return None
+
+def _body(px, py):
+    """head, body, arms, legs: a shape mask (True), shading is done after"""
+    if ((px - 14) / 8.8) ** 2 + ((py - 12.5) / 7.6) ** 2 <= 1: return "head"
+    if ((px - 14) / 6.2) ** 2 + ((py - 22.5) / 5.2) ** 2 <= 1: return "body"
+    for a, b in (((19, 20.5), (25.5, 18.5)), ((9, 20.5), (5.5, 24))):         # arms
+        d, _ = _seg(px, py, a[0], a[1], b[0], b[1])
+        if d <= 1.25: return "arm"
+    for lx in (11.5, 16.5):                                                   # legs + hooves
+        if abs(px - lx) <= 1.3 and 26 <= py <= 29.5: return "hoof" if py >= 28.5 else "leg"
+    for side in (-1, 1):                                                      # pointed ears
+        ex = 14 + side * 8.6
+        if 10 <= py <= 14 and 0 <= (px - ex) * side <= (14 - py) * 0.7: return "ear"
+    return None
+
+def _face(px, py):
+    for ex, side in ((10.5, -1), (17.5, 1)):
+        # angry brows: a dark bar sloping down towards the nose
+        if abs(py - (9.6 + (px - ex) * side * -0.45)) < 0.55 and abs(px - ex) <= 2.3: return D_OUTLINE
+        # glowing eyes with slit pupils
+        if ((px - ex) / 2.0) ** 2 + ((py - 11.8) / 1.3) ** 2 <= 1:
+            return D_PUPIL if abs(px - ex - side * 0.3) < 0.55 else D_EYE
+    # wide grin, two fangs
+    if 15 <= py <= 16.5 and 9 <= px <= 19:
+        curve = 15 + ((px - 14) / 5) ** 2 * 0.9
+        if abs(py - curve - 0.6) < 0.8:
+            if int(px) in (10, 17) and py < curve + 1.2: return D_FANG
+            if int(px) in (14, 15) and py > curve + 0.6: return hexc("#ff6f91")     # tongue
+            return D_PUPIL
+    return None
+
+def demon_pixel(x, y):
+    px, py = x + 0.5, y + 0.5
+    part = _body(px, py)
+    if part:
+        if part == "hoof": return D_HOOF
+        if part == "head":
+            f = _face(px, py)
+            if f: return f
+        # light from the top left
+        lx, ly = (px - 14) / 9, (py - (12.5 if part in ("head", "ear") else 22.5)) / 8
+        shade = lx * 0.6 + ly * 0.8
+        if shade < -0.55: return D_LIGHT
+        if shade > 0.45: return D_SHADE
+        return D_RED
+    for fn in (lambda: _horn(px, py, -1), lambda: _horn(px, py, 1), lambda: _trident(px, py), lambda: _tail(px, py)):
+        c = fn()
+        if c: return c
+    return None
+
+def outlined(fn):
+    """fn with a dark outline around everything it draws (makes it pop on any background)"""
+    def g(x, y):
+        c = fn(x, y)
+        if c: return c
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < W and 0 <= ny < H and fn(nx, ny) and fn(nx, ny) not in (D_STEEL, D_STEEL_SHADE):
+                return D_OUTLINE
+        return None
+    return g
+
+STYLES = {"iblis": outlined(demon_pixel), "kucing": cat_pixel, "synthwave": pixel}
+
+def render(fn=None):
+    fn = fn or STYLES["iblis"]
     grid = [[fn(x, y) for x in range(W)] for y in range(H)]
     lines = []
     for r in range(0, H, 2):
@@ -104,7 +215,7 @@ def render(fn=cat_pixel):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    style = "kucing"
+    style = "iblis"
     if "--style" in args:
         i = args.index("--style"); style = args[i + 1]; del args[i:i + 2]
     if style not in STYLES: sys.exit("unknown style %r, choose: %s" % (style, ", ".join(STYLES)))

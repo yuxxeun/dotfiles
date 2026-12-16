@@ -25,9 +25,10 @@ update:
     git -C '{{dot}}' pull --ff-only
     & '{{dot}}\install.ps1'
 
-# update the managed apps (base + your stacks) with winget
+# update the managed apps (base + your stacks) with winget, and Neovim's plugins
 upgrade:
     & '{{dot}}\scripts\upgrade.ps1'
+    if (Get-Command nvim -ErrorAction SilentlyContinue) { Write-Host '  Neovim plugins' -ForegroundColor DarkGray; nvim --headless '+Lazy! update' +qa 2>&1 | Out-Null }
 
 # free disk space: npm/pnpm/bun/pip/uv/go caches, old temp files, Recycle Bin (asks first)
 clean:
@@ -67,8 +68,8 @@ logo-reset:
     Remove-Item '{{ff}}\logo.local.*' -ErrorAction SilentlyContinue; 'Logo kembali ke logo bawaan.'
     & '{{dot}}\scripts\show.ps1'
 
-# pick the default logo (shown when there is no photo logo): kucing | synthwave
-logo-style style="kucing":
+# pick the default logo (shown when there is no photo logo): iblis | kucing | synthwave
+logo-style style="iblis":
     python '{{ff}}\gen_logo.py' --style {{style}}
     & '{{dot}}\scripts\show.ps1'
 
@@ -105,7 +106,7 @@ console:
 editors:
     & '{{dot}}\scripts\editors.ps1'
 
-# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | vscode | hyper | packages | stacks | git | justfile
+# open a config: prompt | theme | info | bash | pwsh | cmd | alias-cmd | mintty | vim | nvim | wezterm | vscode | hyper | packages | stacks | git | justfile
 edit what="prompt":
     & '{{dot}}\scripts\edit.ps1' {{what}}
 

@@ -150,12 +150,28 @@ Write-Text "$HOME\.bash_profile" "# dotfiles-stub`ntest -f ~/.bashrc && . ~/.bas
 # vim (comes with Git Bash): no screen-flashing bell, see config/vimrc
 Backup "$HOME\.vimrc"
 Write-Text "$HOME\.vimrc" "`" dotfiles-stub (written by install.ps1)`nsource $dotFwd/config/vimrc`n"
+# Neovim and WezTerm: their configs are Lua files in this repo (config/nvim, config/wezterm)
+$nvimInit = "$env:LOCALAPPDATA\nvim\init.lua"
+if ((Test-Path "$env:LOCALAPPDATA\nvim") -and -not (Test-Path $nvimInit) -and (Test-Path "$env:LOCALAPPDATA\nvim\init.vim")) {
+  Backup "$env:LOCALAPPDATA\nvim\init.vim"
+  Rename-Item "$env:LOCALAPPDATA\nvim\init.vim" 'init.vim.before-dotfiles'   # Neovim refuses init.vim next to init.lua
+}
+Backup $nvimInit
+Write-Text $nvimInit "-- dotfiles-stub (written by install.ps1)`ndofile(`"$dotFwd/config/nvim/init.lua`")`n"
+$wezStub = @'
+-- dotfiles-stub (written by install.ps1)
+local dot = "__DOT__"
+package.path = dot .. "/config/wezterm/?.lua;" .. dot .. "/config/wezterm/?/init.lua;" .. package.path
+return require("dotfiles")
+'@
+Backup "$HOME\.wezterm.lua"
+Write-Text "$HOME\.wezterm.lua" ($wezStub.Replace("`r`n", "`n").Replace('__DOT__', $dotFwd))
 $docs = [Environment]::GetFolderPath('MyDocuments')
 foreach ($p in "$docs\PowerShell\Microsoft.PowerShell_profile.ps1", "$docs\WindowsPowerShell\Microsoft.PowerShell_profile.ps1") {
   Backup $p
   Write-Text $p ($psStub.Replace("`r`n", "`n").Replace('__DOT__', $Dot))
 }
-Say 'bash + PowerShell 5/7 linked'
+Say 'bash + PowerShell 5/7 + Neovim + WezTerm linked'
 
 # Windows PowerShell 5.1 refuses to load profiles under the default "Restricted" policy
 # (read/written in the registry directly: a powershell.exe started from pwsh 7 inherits its module path and fails)
@@ -189,6 +205,16 @@ Backup "$HOME\.minttyrc"
 # font + starting window size fitted to this screen (dot font-size N to pick the font yourself)
 $Fit = & "$Dot\scripts\font-size.ps1" -Fit
 $FontPt = $Fit.Pt
+Set-Content "$env:LOCALAPPDATA\dotfiles\font-size.txt" $FontPt   # for WezTerm, which can't measure the screen while it starts
+# ... nor find PowerShell from the Microsoft Store: tell it where the shells are
+$gitExe = (Get-Command git.exe -ErrorAction SilentlyContinue).Source
+$gitBash = if ($gitExe) { @('..\bin\bash.exe', '..\..\bin\bash.exe', '..\..\..\bin\bash.exe') | ForEach-Object { [IO.Path]::GetFullPath((Join-Path (Split-Path $gitExe) $_)) } | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+$shellsTxt = @(
+  "pwsh=$((Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source)"
+  "bash=$gitBash"
+  "nvim=$((Get-Command nvim.exe -ErrorAction SilentlyContinue).Source)"
+)
+Set-Content "$env:LOCALAPPDATA\dotfiles\shells.txt" $shellsTxt
 Write-Text "$HOME\.minttyrc" (([IO.File]::ReadAllText("$Dot\config\minttyrc") -replace '(?m)^FontHeight=\d+', "FontHeight=$FontPt" -replace '(?m)^Columns=\d+', "Columns=$($Fit.Cols)" -replace '(?m)^Rows=\d+', "Rows=$($Fit.Rows)") + (Get-MinttyColours $Theme))
 Say 'Git Bash window (mintty) themed'
 
