@@ -106,7 +106,7 @@ if ($Core) {
 }
 
 $stacks = Read-Stacks "$dot\packages\stacks.txt"
-$chosen = Get-Chosen
+$chosen = @(Get-Chosen)   # @(): one stack would otherwise be a string, and + would join text
 $pins = Read-Pins $pinFile
 $manager = Get-StackManager $dot
 $touched = @{}   # apps whose line / version changed in this run (default line id -> 1)
@@ -497,7 +497,7 @@ if ($drop) { Remove-Stack $drop -Confirmed }
 if ($DryRun) { Say '(dry run: nothing installed or saved)'; return }
 if ($touched.Count) { Save-Pins $pinFile $pins }
 if (-not $Remembered) {
-  $all = if ($menu) { $list } else { @($chosen + $list | Select-Object -Unique) }
+  $all = if ($menu) { $list } else { @(@($chosen) + @($list) | Select-Object -Unique) }
   $dropped = @($chosen | Where-Object { $all -notcontains $_ -and $drop -notcontains $_ })
   if ($dropped) { Say "no longer kept up to date: $($dropped -join ', ') (still installed; dot stack rm <name> uninstalls)" }
   Save-Chosen $all
