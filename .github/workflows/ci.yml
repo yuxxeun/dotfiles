@@ -196,7 +196,9 @@ jobs:
           $v = pnpm --version; Test-That ($v -eq '9.15.0') "package.json packageManager picks pnpm 9.15.0 ($v)"
           Pop-Location
           $d = .\scripts\doctor.ps1 6>&1 | Out-String; $d
-          Test-That ($d -match 'node 22 -> 22\.') 'doctor shows node 22 from mise'
+          $seen = (($d -split "`n") | Where-Object { $_ -match 'node|Stacks' } | ForEach-Object { $_.Trim() }) -join ' | '
+          $ls = ((mise ls --global --json 2>&1) -join ' ') -replace '\s+', ' '
+          Test-That ($d -match 'node 22 -> 22\.') "doctor shows node 22 from mise. doctor: $seen. mise ls: $ls"
           .\scripts\packages.ps1 rm node -Yes
           $j = (mise ls --global --json) -join ''
           Test-That (-not ($j -and (($j | ConvertFrom-Json).PSObject.Properties.Name -contains 'node'))) 'node gone from mise global config'
