@@ -19,6 +19,10 @@ unset _sc
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
 
+# Scripts, `bash -c`, ssh/scp and tools that run bash get the PATH and settings above, nothing else:
+# no prompt, aliases or greeting (fastfetch alone prints ~40 KB of logo).
+case $- in *i*) ;; *) return ;; esac
+
 has() { command -v "$1" >/dev/null 2>&1; }
 
 # UTF-8 console so native Windows tools (fastfetch, eza) draw Nerd Font icons
@@ -135,7 +139,7 @@ _dot_update_note() {
     ( powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$DOTFILES/scripts/update-check.ps1" >/dev/null 2>&1 & )
   fi
 }
-if [ -z "$DOTFILES_GREETED" ]; then
+if [ -z "$DOTFILES_GREETED" ] && [ -t 1 ]; then   # only on a screen, not when output is captured
   export DOTFILES_GREETED=1
   has fastfetch && _ff
   _dot_update_note

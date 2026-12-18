@@ -104,8 +104,13 @@ function dot     { just --justfile "$env:DOTFILES\justfile" --working-directory 
 $local = "$HOME\.profile.local.ps1"
 if (Test-Path $local) { . $local }
 
-# Greeting once per window (same as bash / cmd)
-if (-not $env:DOTFILES_GREETED) {
+# Greeting once per window (same as bash / cmd), but not for `pwsh -Command ...`, scripts or captured output
+# (-NoExit stays interactive: VS Code starts its terminal as `pwsh -NoExit -Command <shell integration>`)
+$psArgs = [Environment]::GetCommandLineArgs()
+$scripted = [Console]::IsOutputRedirected -or (
+  ($psArgs | Where-Object { $_ -match '^[-/](c|command|f|file|e|ec|encodedcommand|noni|noninteractive)$' }) -and
+  -not ($psArgs | Where-Object { $_ -match '^[-/](noe|noexit)$' }))
+if (-not $env:DOTFILES_GREETED -and -not $scripted) {
   $env:DOTFILES_GREETED = '1'
   if (Test-Cmd fastfetch) { ff }
   # "dotfiles has updates" note, from a check that runs in the background at most once a day

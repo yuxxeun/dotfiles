@@ -79,10 +79,14 @@ show:
 
 # ── Look & feel ───────────────────────────────────────────────
 
-# colour theme on this machine: latte | frappe | macchiato | mocha (no name lists them)
+# colour theme on this machine: one of the 28 in config/themes.json (no name lists them)
 theme name="":
     & '{{dot}}\scripts\theme.ps1' '{{name}}'
     if ('{{name}}') { & '{{dot}}\install.ps1' -SkipPackages -SkipFont }
+
+# compare the themes with Catppuccin and Omarchy upstream (-Fix takes changed colours)
+theme-check *args:
+    & '{{dot}}\scripts\theme-upstream.ps1' {{args}}
 
 # font size on this machine, in points: auto (fits the screen) or e.g. 15. Terminal, Git Bash, Hyper, console
 font-size size="auto":

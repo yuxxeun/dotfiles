@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # every Monday too: winget ids, extensions and tools change upstream even when this repo doesn't
+  schedule:
+    - cron: '17 3 * * 1'
 
 jobs:
   lint:
@@ -71,6 +74,18 @@ jobs:
           $out
           if ($out -notmatch 'loaded:.*starship\.toml' -or $out -match 'command not found|syntax error') { exit 1 }
 
+      - name: Scripts and captured output get no greeting (bash -c, pwsh -Command)
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin\bash.exe'
+          $b = (& $bash -c 'source ~/.bashrc; [[ $PATH == *WinGet* ]] && echo END' 2>&1 | Out-String).Trim()
+          $p = (pwsh -NoLogo -Command 'echo END' 2>&1 | Out-String).Trim()
+          $w = (powershell -NoLogo -Command 'echo END' 2>&1 | Out-String).Trim()
+          "bash: $($b.Length) chars, pwsh: $($p.Length), powershell: $($w.Length)"
+          $bad = @{ bash = $b; pwsh = $p; powershell = $w }.GetEnumerator() | Where-Object { $_.Value -ne 'END' }
+          foreach ($x in $bad) { "::error::$($x.Key) printed more than its command: $($x.Value.Substring(0, [Math]::Min(200, $x.Value.Length)))" }
+          if ($bad) { exit 1 }
       - name: Clink loads the cmd script in a real cmd window
         shell: pwsh
         run: |

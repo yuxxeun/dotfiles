@@ -1,6 +1,7 @@
 # dotfiles
 
 [![CI](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/yuxxeun/dotfiles/actions/workflows/ci.yml)
+[![Upstream themes](https://github.com/yuxxeun/dotfiles/actions/workflows/upstream.yml/badge.svg)](https://github.com/yuxxeun/dotfiles/actions/workflows/upstream.yml)
 
 My Windows terminal setup. A calm colour theme of your choice, JetBrains Mono Nerd Font, a Starship prompt and a
 fastfetch greeting, the same in Windows Terminal, Git Bash, PowerShell, cmd and VS Code.
@@ -54,6 +55,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot apply` | apply your edits (or after moving the folder) |
 | `dot doctor` | check that everything is in place |
 | `dot theme nord` | switch the colour theme: 28 to pick from, dark and light (`dot theme` shows them) |
+| `dot theme-check` | are the theme colours still what Catppuccin and Omarchy ship? |
 | `dot upgrade` | update the managed apps with winget |
 | `dot clean` | free disk space: package caches, old temp files, Recycle Bin (asks first) |
 | `dot edit prompt` | open a config: `prompt`, `theme`, `info`, `bash`, `pwsh`, `cmd`, `nvim`, `wezterm`, ... |
@@ -185,6 +187,7 @@ dot identity                                                       # list, and w
 Everything after `tokyonight` in the dark list, plus `flexoki-light`, `lupine` and `white`, comes from
 [Omarchy](https://github.com/basecamp/omarchy)’s theme set (`dot theme` marks them). The colours live in [`config/themes.json`](config/themes.json)
 only; the choice is per machine. VS Code gets the matching theme extension (Catppuccin for themes that have none).
+`dot theme-check` compares the colours with Catppuccin and Omarchy upstream (`-Fix` takes the changes).
 The pixel logo keeps its own colours.
 
 **Prompt.** Folder, branch and git changes on the left; language, last command's time and the clock on
@@ -274,4 +277,10 @@ scripts/    what install.ps1 and `dot` run
 - **Tests.** Every push runs [CI](.github/workflows/ci.yml) on Windows: the installer, each shell starting up,
   Clink loading the cmd script, every theme, plus PSScriptAnalyzer and shellcheck. [Pester tests](tests) cover the
   stack helpers, the menus (driven by simulated key presses) and `dot stack` dry runs; a second job really
-  installs: a Bun version and back, a Node per folder with mise, pnpm through Corepack.
+  installs: a Bun version and back, a Node per folder with mise, pnpm through Corepack. Scripts and `pwsh -Command`
+  must print nothing but their own output (no greeting).
+- **Kept alive.** CI also runs every Monday, so a winget id, extension or tool that changed upstream shows up
+  as a failed run even in a quiet week. [Dependabot](.github/dependabot.yml) sends one pull request a week when the
+  GitHub Actions used here have new versions. The [upstream workflow](.github/workflows/upstream.yml) compares the
+  themes with their sources every Monday and opens an issue (closed again by itself once they match) for changed
+  colours, new Omarchy themes or VS Code theme extensions that disappeared.
