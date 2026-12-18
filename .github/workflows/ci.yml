@@ -146,7 +146,19 @@ jobs:
           $ErrorActionPreference = 'Continue'   # Actions runs pwsh with 'Stop'; report instead of dying
           $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
           $env:DOTFILES = "$PWD"
-          "::notice::$(nvim --version | Select-Object -First 1)"
+          # find nvim.exe ourselves: a missing command is a PowerShell error that 2>&1 doesn't capture
+          $nvim = (Get-Command nvim.exe -ErrorAction SilentlyContinue).Source
+          if (-not $nvim) {
+            $nvim = @("$env:ProgramFiles\Neovim\bin\nvim.exe", 'C:\tools\neovim\nvim-win64\bin\nvim.exe', "$env:ChocolateyInstall\bin\nvim.exe") +
+              @(Get-ChildItem "$env:ChocolateyInstall\lib\neovim", 'C:\tools\neovim' -Recurse -Filter nvim.exe -ErrorAction SilentlyContinue | ForEach-Object FullName) |
+              Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          }
+          if (-not $nvim) {
+            "::error::nvim.exe not found. PATH entries with neovim: $(($env:Path -split ';' | Where-Object { $_ -match '(?i)neovim|nvim' }) -join ' | '); choco: $(choco list neovim 2>&1 | Out-String)"
+            exit 1
+          }
+          Set-Alias nvim $nvim
+          "::notice::$nvim - $(& $nvim --version | Select-Object -First 1)"
           $sync = nvim --headless '+Lazy! sync' +qa 2>&1 | Out-String
           if ($LASTEXITCODE -ne 0 -or $sync -match '(?i)error|failed') {
             # annotations are readable without signing in; the log is not
