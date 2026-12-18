@@ -143,12 +143,18 @@ jobs:
       - name: Neovim - plugins install and load
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'   # Actions runs pwsh with 'Stop'; report instead of dying
           $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
           $env:DOTFILES = "$PWD"
-          nvim --headless '+Lazy! sync' +qa 2>&1 | Out-Null
+          "::notice::$(nvim --version | Select-Object -First 1)"
+          $sync = nvim --headless '+Lazy! sync' +qa 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0 -or $sync -match '(?i)error|failed') {
+            # annotations are readable without signing in; the log is not
+            "::error::Lazy sync (exit $LASTEXITCODE): $((($sync -split "`r?`n" | Where-Object { $_.Trim() }) | Select-Object -Last 15) -join '%0A')"
+          }
           $out = nvim --headless config/nvim/lua/dotfiles/theme.lua '+lua vim.defer_fn(function() local e = vim.v.errmsg; if e ~= "" then io.stderr:write("error: " .. e .. "\n"); vim.cmd("cq 1") else io.stdout:write("loaded: " .. #require("lazy").plugins() .. " plugins\n"); vim.cmd("qa!") end end, 3000)' 2>&1
           $out
-          if ($LASTEXITCODE -ne 0 -or -not ($out -match 'loaded: \d+ plugins')) { "::error::Neovim plugins did not load cleanly"; exit 1 }
+          if ($LASTEXITCODE -ne 0 -or -not ($out -match 'loaded: \d+ plugins')) { "::error::Neovim plugins did not load cleanly (exit $LASTEXITCODE): $((($out | Out-String) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 15) -join '%0A')"; exit 1 }
 
       - name: WezTerm - the config loads with a dark and a light theme
         shell: pwsh
