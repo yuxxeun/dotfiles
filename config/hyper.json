@@ -2,5 +2,6 @@
   "fontFamily": "'\"JetBrainsMono Nerd Font\", \"JetBrainsMono NF\", monospace'",
   "lineHeight": "1.2",
   "cursorShape": "'BEAM'",
+  "webGLRenderer": "false",
   "padding": "'16px 20px'"
 }

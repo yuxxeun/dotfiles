@@ -144,3 +144,15 @@ Describe 'Find-MenuItem' {
     (Find-MenuItem $items 'zzz').Count | Should -Be 0
   }
 }
+
+Describe 'Read-Jsonc' {
+  It 'keeps non-ASCII names and // inside strings, ignores comments and trailing commas' {
+    $f = Join-Path $TestDrive 'settings.json'
+    $name = 'Caf' + [char]0xE9
+    [IO.File]::WriteAllText($f, "{`n  // line`n  /* block */`n  `"name`": `"$name`",`n  `"url`": `"https://aka.ms/x`",`n  `"list`": [1, 2,],`n}", (New-Object Text.UTF8Encoding($false)))
+    $s = Read-Jsonc $f
+    $s.name | Should -BeExactly $name
+    $s.url | Should -Be 'https://aka.ms/x'
+    $s.list.Count | Should -Be 2
+  }
+}

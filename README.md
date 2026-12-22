@@ -271,6 +271,9 @@ scripts/    what install.ps1 and `dot` run
   `%LOCALAPPDATA%\dotfiles\cache` and rebuilt on `dot update`.
 - **Updates.** Once a day a new terminal checks GitHub in the background; when this repo is behind, the
   greeting says so. `dot update` pulls and applies.
+- **Erased letters that stay on screen.** Hyper draws without WebGL and Windows Terminal repaints the whole
+  window on every change (`webGLRenderer`, `rendering.disablePartialInvalidation`): partial GPU repaints can
+  leave a deleted letter behind.
 - **Moved the folder?** Run `dot apply` from the new place.
 - **Uninstall.** `dot uninstall` restores the files from before dotfiles and unhooks cmd, git and the
   environment. Apps, fonts and this folder stay.
@@ -282,5 +285,5 @@ scripts/    what install.ps1 and `dot` run
 - **Kept alive.** CI also runs every Monday, so a winget id, extension or tool that changed upstream shows up
   as a failed run even in a quiet week. [Dependabot](.github/dependabot.yml) sends one pull request a week when the
   GitHub Actions used here have new versions. The [upstream workflow](.github/workflows/upstream.yml) compares the
-  themes with their sources every Monday and opens an issue (closed again by itself once they match) for changed
-  colours, new Omarchy themes or VS Code theme extensions that disappeared.
+  themes with their sources every Monday and fails, with a report in its summary, on changed colours, new
+  Omarchy themes or VS Code theme extensions that disappeared.

@@ -1,7 +1,7 @@
 # Compare config/themes.json with where its colours come from, so the themes don't quietly go stale.
 #   theme-upstream.ps1             report: changed colours, new or removed Omarchy themes, missing VS Code extensions
 #   theme-upstream.ps1 -Fix        also write the changed colours into config/themes.json
-#   theme-upstream.ps1 -Markdown f also write the report as Markdown to f (the weekly workflow opens an issue with it)
+#   theme-upstream.ps1 -Markdown f also write the report as Markdown to f (the weekly workflow shows it)
 # Checked: the 4 Catppuccin flavours (catppuccin/palette), every theme marked "from": "omarchy" (Omarchy's
 # themes/<name>/colors.toml, mapped the same way as when they were added), and every vscodeExt in the marketplace.
 # Rose Pine, Nord, Everforest, Kanagawa and Tokyo Night have fixed palettes and are not checked.

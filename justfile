@@ -50,12 +50,12 @@ deps:
 
 # photo -> square pixel-art logo: shows every style (natural retro pico8 gameboy theme synthwave grey) and asks. Options: --style retro --smooth 2 --fine --zoom 1.3 --x 0.7 --y 0.4 --round
 logo image *args:
-    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' {{args}}
+    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{replace(image, "'", "''")}}' {{args}}
     & '{{dot}}\scripts\show.ps1'
 
 # same, in Catppuccin grey tones (--tones 6 for fewer)
 logo-grey image *args:
-    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{image}}' --style grey {{args}}
+    Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{replace(image, "'", "''")}}' --style grey {{args}}
     & '{{dot}}\scripts\show.ps1'
 
 # remake the photo logo with the same photo and options; add e.g. --style pico8 or --style ask to change the style
@@ -151,7 +151,7 @@ status:
 # commit everything, e.g.  just save "ganti warna prompt"
 save msg="update dotfiles":
     git -C '{{dot}}' add -A
-    git -C '{{dot}}' commit -m '{{msg}}'
+    git -C '{{dot}}' commit -m '{{replace(replace(msg, "'", "''"), '"', '\"')}}'
 
 # push to GitHub
 push:

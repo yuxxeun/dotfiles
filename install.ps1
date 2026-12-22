@@ -260,7 +260,7 @@ if (-not $SkipTerminal) {
   else {
     if (Test-Path $wt) {
       Backup-File $wt | Out-Null
-      $s = ((Get-Content $wt -Raw) -replace '(?m)^\s*//.*$', '') | ConvertFrom-Json
+      $s = Read-Jsonc $wt   # UTF-8, comments and trailing commas (Get-Content in PowerShell 5.1 garbles non-ASCII names)
     } else {
       # Terminal never opened yet: start a fresh settings file, Terminal fills in the rest
       $s = [pscustomobject]@{ '$schema' = 'https://aka.ms/terminal-profiles-schema' }

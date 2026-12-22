@@ -1,7 +1,7 @@
 name: Upstream themes
 # Every Monday: are config/themes.json's colours still what Catppuccin and Omarchy ship, are there new Omarchy
-# themes, do the VS Code theme extensions still exist? Differences go into one issue (opened, updated, or closed
-# again once everything matches), so a GitHub notification tells you instead of finding out by accident.
+# themes, do the VS Code theme extensions still exist? A difference fails the run, so GitHub notifies you;
+# the report is in the run's summary. Take changed colours with `dot theme-check -Fix`.
 on:
   schedule:
     - cron: '41 3 * * 1'
@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   check:
@@ -23,25 +22,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./scripts/theme-upstream.ps1 -Markdown report.md
 
-      - name: Open, update or close the issue
+      - name: Report
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          title="Upstream theme changes"
-          gh label create upstream --color c5def5 --description "Changes in the projects our themes come from" --force >/dev/null
-          issue=$(gh issue list --state open --label upstream --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
-          if [ -s report.md ]; then
-            body="$(printf 'Found by the weekly [upstream check](%s/%s/actions/runs/%s).\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"; cat report.md)"
-            if [ -n "$issue" ]; then
-              gh issue edit "$issue" --body "$body"
-              echo "::notice::updated issue #$issue"
-            else
-              gh issue create --title "$title" --label upstream --body "$body"
-            fi
-          elif [ -n "$issue" ]; then
-            gh issue close "$issue" --comment "Everything matches upstream again."
-            echo "::notice::closed issue #$issue"
-          else
-            echo "::notice::themes match upstream"
+          if [ ! -s report.md ]; then echo "::notice::themes match upstream"; exit 0; fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          text=$(tr -d '\r' < report.md | awk '{ printf "%s%%0A", $0 }')
+          # a source that couldn't be reached is not a change
+          if grep '^### ' report.md | grep -qv '^### Could not check'; then
+            echo "::error title=Upstream theme changes::$text"
+            exit 1
           fi
+          echo "::warning title=Not everything could be checked::$text"

@@ -4,7 +4,8 @@
     "initialCols": 96,
     "initialRows": 22,
     "centerOnLaunch": true,
-    "copyOnSelect": true
+    "copyOnSelect": true,
+    "rendering.disablePartialInvalidation": true
   },
   "profileDefaults": {
     "font": { "face": "JetBrainsMono Nerd Font", "size": 14, "weight": "normal", "cellHeight": "1.35" },

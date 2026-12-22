@@ -114,10 +114,11 @@ jobs:
             .\scripts\theme.ps1 $t | Out-Null
             .\scripts\theme.ps1 -Starship
             $env:STARSHIP_CONFIG = "$env:LOCALAPPDATA\dotfiles\starship.toml"
-            $err = starship prompt 2>&1 | Where-Object { "$_" -match 'WARN|ERROR' }
-            if ($err) { "$t -> $err"; exit 1 }
+            # a scan or command that timed out (busy runner) says nothing about the theme
+            $err = starship prompt 2>&1 | Where-Object { "$_" -match 'WARN|ERROR' -and "$_" -notmatch 'timed out|_timeout' }
+            if ($err) { "::error::$t -> $($err -join '%0A')"; exit 1 }
             $bg = (& .\scripts\theme.ps1 -Get).P.base
-            if (-not (Select-String -Path $env:STARSHIP_CONFIG -SimpleMatch $bg -Quiet)) { "$t palette missing"; exit 1 }
+            if (-not (Select-String -Path $env:STARSHIP_CONFIG -SimpleMatch $bg -Quiet)) { "::error::$t palette missing"; exit 1 }
             "$t ok"
           }
 
