@@ -287,3 +287,8 @@ scripts/    what install.ps1 and `dot` run
   GitHub Actions used here have new versions. The [upstream workflow](.github/workflows/upstream.yml) compares the
   themes with their sources every Monday and fails, with a report in its summary, on changed colours, new
   Omarchy themes or VS Code theme extensions that disappeared.
+
+## License
+
+[MIT](LICENSE). The theme colours come from other MIT projects, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
