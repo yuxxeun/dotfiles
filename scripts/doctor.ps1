@@ -73,7 +73,7 @@ $names = if (Test-Path $chosen) { @(Get-Content $chosen | Where-Object { $_ -and
 if ($names) {
   $manager = Get-StackManager $dot
   Write-Host "`nStacks ($manager)"
-  $stacks = Read-Stacks "$dot\packages\stacks.txt"
+  $stacks = Read-AllStacks $dot
   $pins = Read-Pins "$dot\packages\versions.local"
   $apps = @(foreach ($n in $names) { if ($stacks.Contains($n)) { $stacks[$n].apps } })
   $have = Get-WingetInstalled @($apps | Where-Object { $_.kind -eq 'winget' } | ForEach-Object { $_.alts.id })
@@ -84,6 +84,12 @@ if ($names) {
     foreach ($a in $stacks[$n].apps) {
       $r = Resolve-App $a $pins
       $want = if ($r.version) { $r.version } elseif ($a.alts.Count -gt 1) { "$($r.label)" } else { 'newest' }
+      if ($a.noCmd) {   # no command to look for: winget says what is there
+        $id = if ($r.chosen) { $r.id } else { @($a.alts.id | Where-Object { $have.ContainsKey($_) })[0] }
+        $now = if ($id) { $have[$id] }
+        Check ($now -and (-not $r.version -or $now -eq $r.version)) "$($a.cmd) $(if ($now) { $now } else { 'missing' }) (picked $want)" "dot stack $n"
+        continue
+      }
       $c = Get-Command $a.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
       if (-not $c) { Check $false "$($a.cmd) missing ($n)" "dot stack $n"; continue }
       if ($a.kind -eq 'corepack') {

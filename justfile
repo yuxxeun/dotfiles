@@ -116,7 +116,7 @@ edit what="prompt":
 
 # ── Apps ──────────────────────────────────────────────────────
 
-# language stacks: no name opens a menu; or  node@22 bun | list | upgrade [pnpm] [latest] | rm <stack> | auto | manager
+# language stacks: no name opens a menu; or  node@22 bun, any winget app (elixir postgresql@16) | list | upgrade [pnpm] [latest] | rm <stack> | auto | manager
 stack *names:
     & '{{dot}}\scripts\packages.ps1' {{names}}
 

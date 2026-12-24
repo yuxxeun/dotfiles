@@ -182,11 +182,34 @@ function Show-Menu {
 # mise=tool: with `dot stack manager mise` the app comes from mise instead (versions per project);
 # :prefix goes before a line's label (java:temurin- -> java@temurin-21).
 # An id corepack/<tool> is installed with Corepack (version per project from package.json).
-function Read-Stacks([string]$Path) {
+# The command - means the app has none we know of (a desktop app): noCmd, and winget says if it is installed.
+function Read-Stacks([string]$Path) { ConvertFrom-StackText (Get-Content $Path) }
+
+# packages/stacks.txt plus the apps you named yourself (packages/custom.local, same format, marked custom)
+function Read-AllStacks([string]$Dot) {
+  $stacks = Read-Stacks "$Dot\packages\stacks.txt"
+  $f = "$Dot\packages\custom.local"
+  if (Test-Path $f) {
+    $mine = Read-Stacks $f
+    foreach ($n in $mine.Keys) { if (-not $stacks.Contains($n) -and $mine[$n].apps) { $mine[$n].custom = $true; $stacks[$n] = $mine[$n] } }
+  }
+  $stacks
+}
+function Save-CustomStacks([string]$Dot, $Stacks) {
+  $f = "$Dot\packages\custom.local"
+  $names = @($Stacks.Keys | Where-Object { $Stacks[$_].custom })
+  if (-not $names) { Remove-Item $f -ErrorAction SilentlyContinue; return }
+  Set-Content $f (@('# apps installed by name with `dot stack <name>`, same format as stacks.txt') + @(foreach ($n in $names) {
+    ''; "[$n] $($Stacks[$n].desc)"
+    foreach ($a in $Stacks[$n].apps) { "$(($a.alts | ForEach-Object id) -join '|')  $(if ($a.noCmd) { '-' } else { $a.cmd })" }
+  }))
+}
+
+function ConvertFrom-StackText([string[]]$Lines) {
   $stacks = [ordered]@{}; $cur = $null
-  foreach ($l in Get-Content $Path) {
-    $t = $l.Trim()
-    if ($t -match '^\[(\w+)\]\s*(.*)$') { $cur = $Matches[1]; $stacks[$cur] = @{ desc = $Matches[2]; apps = @() }; continue }
+  foreach ($l in $Lines) {
+    $t = "$l".Trim()
+    if ($t -match '^\[([^\]\s]+)\]\s*(.*)$') { $cur = $Matches[1]; $stacks[$cur] = @{ desc = $Matches[2]; apps = @() }; continue }
     if (-not $cur -or -not $t -or $t.StartsWith('#')) { continue }
     $f = @($t -split '\s+')
     $alts = @(foreach ($a in $f[0] -split '\|') { $id, $label = $a -split ':', 2; [pscustomobject]@{ id = $id; label = $label } })
@@ -206,9 +229,50 @@ function Read-Stacks([string]$Path) {
     $mise = $f | Where-Object { $_ -like 'mise=*' } | Select-Object -First 1
     $tool, $prefix = if ($mise) { $mise.Substring(5) -split ':', 2 } else { $null, $null }
     $kind = if ($f[0] -like 'corepack/*') { 'corepack' } else { 'winget' }
-    $stacks[$cur].apps += [pscustomobject]@{ alts = $alts; cmd = $f[1]; exclusive = ($f -contains 'exclusive'); mise = $tool; misePrefix = "$prefix"; kind = $kind }
+    $stacks[$cur].apps += [pscustomobject]@{ alts = $alts; cmd = $(if ($f[1] -eq '-') { $cur } else { $f[1] }); noCmd = ($f[1] -eq '-'); exclusive = ($f -contains 'exclusive'); mise = $tool; misePrefix = "$prefix"; kind = $kind }
   }
   $stacks
+}
+
+# --- Any app by name ---
+
+# `winget search` output -> rows of name, id, version, match ("Moniker: php"). The table is read by what
+# a row looks like, not by column: the headers are translated and names may hold wide characters.
+function ConvertFrom-WingetSearch([string[]]$Lines) {
+  foreach ($l in $Lines) {
+    if ("$l" -match '^(?<name>\S.*?)\s+(?<id>(?=\S*[A-Za-z])[\w+-]+(?:\.[\w+-]+)+)\s+(?<ver>[vV]?\d\S*)(?:\s+(?<match>\S.*?))?\s*$') {
+      [pscustomobject]@{ name = $Matches.name; id = $Matches.id; version = $Matches.ver; match = "$($Matches.match)" }
+    }
+  }
+}
+
+# Rows -> apps, best match for the name first. Release lines of one app (PostgreSQL.PostgreSQL.17, .18)
+# become one app with its ids newest first. sure: the name is the app's own id or winget's short name for it.
+function Group-WingetApp([string]$Query, $Rows) {
+  $apps = [ordered]@{}
+  foreach ($r in @($Rows)) {
+    if ($r.version -match $script:PreRelease) { continue }
+    $segs = @($r.id -split '\.'); $words = @($segs | Where-Object { $_ -notmatch '^\d+$' })
+    $score = if ($r.id -eq $Query) { 100 }
+             elseif (-not @($words | Where-Object { $_ -ne $Query })) { 90 }
+             elseif ($r.match -match "^Moniker: $([regex]::Escape($Query))$") { 85 }
+             elseif ($words[-1] -eq $Query) { 80 }
+             elseif ($r.name -eq $Query) { 70 }
+             elseif ($r.match -match "^Command: $([regex]::Escape($Query))$") { 60 }
+             elseif ($r.id -like "*$Query*" -or $r.name -like "*$Query*") { 30 } else { 10 }
+    $key = if ($r.id -eq $Query) { $r.id } else { $words -join '.' }   # a full id means that line only
+    if (-not $apps.Contains($key)) { $apps[$key] = [pscustomobject]@{ key = $key; name = $r.name; score = 0; sure = $false; cmd = $false; rows = @() } }
+    $a = $apps[$key]; $a.rows += $r; $a.score = [Math]::Max($a.score, $score)
+    if ($r.match -match "^Command: $([regex]::Escape($Query))$") { $a.cmd = $true }
+  }
+  $order = @{}; $i = 0; foreach ($k in $apps.Keys) { $order[$k] = $i++ }
+  $list = @($apps.Values | Sort-Object @{ e = 'score'; Descending = $true }, @{ e = { $order[$_.key] } })
+  foreach ($a in $list) {
+    $a.rows = @($a.rows | Sort-Object { [regex]::Replace($_.id, '\d+', { param($m) $m.Value.PadLeft(8, '0') }) } -Descending)
+    if ($a.rows.Count -gt 1) { $a.name = ($a.rows[0].name -replace '\s+v?\d[\d.]*$', '') }
+  }
+  if ($list -and $list[0].score -ge 80 -and ($list.Count -eq 1 -or $list[1].score -lt $list[0].score)) { $list[0].sure = $true }
+  $list
 }
 
 # packages/versions.local: "<winget id>  <version | latest>", one per app you chose a line or version for
@@ -250,10 +314,12 @@ function Find-Cli([string]$Name) {
 $script:VersionJobs = @{}
 $script:LibFile = $PSCommandPath
 
+$script:PreRelease = '(?i)alpha|beta|rc\d*\b|-rc|preview|nightly|canary|dev|next|\d(a|b)\d+$'
+
 # Newest first. Pre-releases (rc, alpha, 3.15.0a2, nightly) are left out.
 function Sort-Version([string[]]$Versions) {
   $key = { [regex]::Replace($_, '\d+', { param($m) $m.Value.PadLeft(12, '0') }) }
-  @($Versions | Where-Object { $_ -and $_ -notmatch '(?i)alpha|beta|rc\d*\b|-rc|preview|nightly|canary|dev|next|\d(a|b)\d+$' } |
+  @($Versions | Where-Object { $_ -and $_ -notmatch $script:PreRelease } |
     Sort-Object $key -Descending -Unique)
 }
 

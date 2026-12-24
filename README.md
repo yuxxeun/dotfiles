@@ -78,6 +78,18 @@ Aliases: `ls` `ll` `la` `tree` (eza), `cat` (bat), `z` (zoxide), `Ctrl+R` `Ctrl+
 `tools` (gh, ripgrep, fd, jq, lazygit, delta) · `docker`. What you pick is remembered on this machine and
 `dot update` keeps it installed. Edit the list with `dot edit stacks`.
 
+**Anything else, by name.** Not in the list? Type it: the name is looked up in winget, and without a version
+you get the newest stable one. In the menu, tick *other* and type the names there.
+
+```powershell
+dot stack elixir                   # newest stable
+dot stack postgresql@16 postman    # a version for one, the newest of the other
+dot stack Notepad++.Notepad++      # an exact winget id
+```
+
+When several apps fit, a menu asks which one. They are kept like any stack (`list`, `upgrade`, `rm`, `dot doctor`), in
+`packages/custom.local` on this machine. What winget doesn't have, such as Kotlin's compiler, can't be installed this way.
+
 **Versions.** `dot stack` opens a menu: tick the stacks with the arrow keys and Space, then choose
 *pick a line / version* to say which Node, Python, Bun, pnpm, ... you want. Two steps per app:
 
@@ -287,6 +299,10 @@ scripts/    what install.ps1 and `dot` run
   GitHub Actions used here have new versions. The [upstream workflow](.github/workflows/upstream.yml) compares the
   themes with their sources every Monday and fails, with a report in its summary, on changed colours, new
   Omarchy themes or VS Code theme extensions that disappeared.
+
+## Roadmap
+
+Planned work, known gaps and the maintenance routine: [ROADMAP.md](ROADMAP.md).
 
 ## License
 

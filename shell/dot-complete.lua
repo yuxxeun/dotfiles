@@ -65,9 +65,11 @@ for key in read("config\\themes.json"):gmatch('\n  "([%w%-]+)"%s*:%s*{') do tabl
 
 -- stacks ------------------------------------------------------------------------------------
 local stacks = {}
-for l in lines("packages\\stacks.txt") do
-  local name = l:match("^%[([%w%-]+)%]")
-  if name then table.insert(stacks, name) end
+for _, file in ipairs({ "packages\\stacks.txt", "packages\\custom.local" }) do
+  for l in lines(file) do
+    local name = l:match("^%[([^%]%s]+)%]")
+    if name then table.insert(stacks, name) end
+  end
 end
 local stack_words = { "list", "upgrade", "rm", "auto", "manager" }
 for _, s in ipairs(stacks) do table.insert(stack_words, s) end

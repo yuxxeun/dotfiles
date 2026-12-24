@@ -231,6 +231,13 @@ jobs:
           Test-That (-not (Get-Command bun -ErrorAction SilentlyContinue)) 'bun uninstalled'
           Test-That ((Get-Content packages\stacks.local) -notcontains 'bun') 'bun no longer kept'
           Test-That (-not ((Test-Path packages\versions.local) -and (Select-String packages\versions.local -Pattern 'Oven-sh' -Quiet))) 'bun pin dropped'
+          # an app in no stack, by name
+          .\scripts\packages.ps1 yq; Update-Path
+          Test-That (Get-Command yq -ErrorAction SilentlyContinue) 'yq installed by name'
+          Test-That (Select-String packages\custom.local -Pattern 'MikeFarah\.yq' -Quiet) 'yq remembered'
+          .\scripts\packages.ps1 rm yq -Yes; Update-Path
+          Test-That (-not (Get-Command yq -ErrorAction SilentlyContinue)) 'yq uninstalled'
+          Test-That (-not (Test-Path packages\custom.local)) 'yq no longer kept'
 
       - name: mise - a Node version per project, pnpm through Corepack
         shell: powershell

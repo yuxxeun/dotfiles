@@ -156,3 +156,44 @@ Describe 'Read-Jsonc' {
     $s.list.Count | Should -Be 2
   }
 }
+
+Describe 'Any app by name' {
+  BeforeAll {
+    $rows = @(ConvertFrom-WingetSearch @(
+      'Name                       Id                       Version      Match',
+      '---------------------------------------------------------------------',
+      'PostgreSQL 9               PostgreSQL.PostgreSQL.9  9.6.24       Tag: postgresql',
+      'PostgreSQL 17              PostgreSQL.PostgreSQL.17 17.4         Tag: postgresql',
+      'PostgreSQL 18              PostgreSQL.PostgreSQL.18 18.1-2       Tag: postgresql',
+      'PostgreSQL 19              PostgreSQL.PostgreSQL.19 19.0-beta1   Tag: postgresql',
+      'DBeaver 24 Community       DBeaver.DBeaver          24.1         Tag: postgresql'))
+  }
+  It 'reads the table by its rows' {
+    $rows.Count | Should -Be 5
+    $rows[1].name | Should -Be 'PostgreSQL 17'
+    $rows[1].id | Should -Be 'PostgreSQL.PostgreSQL.17'
+    $rows[1].version | Should -Be '17.4'
+  }
+  It 'takes a clear match, newest stable line first' {
+    $a = @(Group-WingetApp 'postgresql' $rows)
+    $a[0].sure | Should -BeTrue
+    $a[0].rows.id -join ' ' | Should -Be 'PostgreSQL.PostgreSQL.18 PostgreSQL.PostgreSQL.17 PostgreSQL.PostgreSQL.9'
+  }
+  It 'does not guess: related apps, or two that fit equally' {
+    @(Group-WingetApp 'sql' $rows)[0].sure | Should -BeFalse
+    $two = @(ConvertFrom-WingetSearch 'Foo A.foo 1.0', 'Foo B.foo 2.0')
+    @(Group-WingetApp 'foo' $two)[0].sure | Should -BeFalse
+  }
+  It 'keeps custom stacks across a save, and stacks.txt wins' {
+    New-Item -ItemType Directory "$TestDrive\packages" -Force | Out-Null
+    Set-Content "$TestDrive\packages\stacks.txt" "[go] Go`nGoLang.Go go"
+    Set-Content "$TestDrive\packages\custom.local" "[go] other`nX.go go`n[notepad++] Notepad++`nNotepad++.Notepad++ -`n[pg] PG`nP.P.18|P.P.17 pg"
+    Save-CustomStacks $TestDrive (Read-AllStacks $TestDrive)
+    $s = Read-AllStacks $TestDrive
+    $s.Keys -join ' ' | Should -Be 'go notepad++ pg'
+    $s['go'].apps[0].alts[0].id | Should -Be 'GoLang.Go'
+    $s['notepad++'].apps[0].noCmd | Should -BeTrue
+    $s['notepad++'].apps[0].cmd | Should -Be 'notepad++'
+    $s['pg'].apps[0].alts.label -join ' ' | Should -Be '18 17'
+  }
+}

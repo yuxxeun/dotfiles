@@ -28,7 +28,7 @@ function Get-ToolExe([string]$Tool) {
 function Write-Row($what) { Write-Host ('  {0,-36}' -f $what) -NoNewline -ForegroundColor DarkGray }
 
 $manager = Get-StackManager $dot
-$stacks = Read-Stacks "$dot\packages\stacks.txt"
+$stacks = Read-AllStacks $dot
 $pins = Read-Pins $pinFile
 $chosenFile = "$dot\packages\stacks.local"
 $kept = if (Test-Path $chosenFile) { @(Get-Content $chosenFile | Where-Object { $_ -and -not $_.StartsWith('#') }) } else { @() }

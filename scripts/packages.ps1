@@ -6,6 +6,8 @@
     packages.ps1 node bun go         install stacks from packages/stacks.txt and remember them
     packages.ps1 node@22 python@3.12 ... on a release line (see stacks.txt)
     packages.ps1 bun@1.2 pnpm@9      ... at a version: the newest match, kept there by `dot upgrade`
+    packages.ps1 elixir postgresql@16 any other app: found in winget by name (or full id) and kept like a stack;
+                                     no version = the newest stable one (packages/custom.local)
     packages.ps1 node@latest         back to the default line and the newest version
     packages.ps1 all                 every stack
     packages.ps1 list                list stacks (installed ones ticked) and the versions picked
@@ -105,7 +107,7 @@ if ($Core) {
   return
 }
 
-$stacks = Read-Stacks "$dot\packages\stacks.txt"
+$stacks = Read-AllStacks $dot
 $chosen = @(Get-Chosen)   # @(): one stack would otherwise be a string, and + would join text
 $pins = Read-Pins $pinFile
 $manager = Get-StackManager $dot
@@ -196,7 +198,11 @@ function Get-ChoiceText($App) {
   $v = if ($r.version) { $r.version } else { 'newest' }
   if ($App.alts.Count -gt 1) { "$($r.label), $v" } else { $v }
 }
-function Test-Stack($n) { -not @($stacks[$n].apps | Where-Object { -not (Test-App $_.cmd) }) }
+function Test-Stack($n) {
+  -not @($stacks[$n].apps | Where-Object {
+    if ($_.noCmd) { $have = Get-WingetHave; -not @($_.alts | Where-Object { $have.ContainsKey($_.id) }) } else { -not (Test-App $_.cmd) }
+  })
+}
 # what was picked for a stack's apps, for notes: "node 22, newest"
 function Get-PinNote($n) {
   @($stacks[$n].apps | Where-Object { (Resolve-App $_ $pins).chosen } | ForEach-Object { "$($_.cmd) $(Get-ChoiceText $_)" }) -join '; '
@@ -235,6 +241,73 @@ function Set-Spec($App, [string]$Spec, [string]$Name) {
   exit 1
 }
 
+# An app that is in no stack: look the name up in winget and add it to $stacks. One clear match is taken,
+# otherwise you choose. Returns its name in $stacks, or $null (not found / not chosen)
+function Add-CustomStack([string]$Name) {
+  if ($Name -notmatch '^\w[\w.+#-]*$' -or -not (Get-Command winget -ErrorAction SilentlyContinue)) { return $null }
+  if ($Name -in 'npm', 'npx') { Write-Host '  npm comes with Node.js: dot stack node' -ForegroundColor Yellow; return $null }
+  $ErrorActionPreference = 'Continue'   # winget on stderr is not fatal here
+  Say "looking for $Name in winget ..."
+  $find = { ConvertFrom-WingetSearch @(winget search @args --source winget --accept-source-agreements --disable-interactivity 2>$null) }
+  $found = @(Group-WingetApp $Name @(& $find $Name) | Select-Object -First 30)
+  if (-not $found) { return $null }
+  $app = $found[0]
+  if (-not $app.sure) {
+    if ($app.score -lt 30) { Write-Host "  winget has no app called $Name, only related ones" -ForegroundColor Yellow }
+    if (-not (Test-Console)) {
+      Write-Host "  Not sure which app '$Name' is. Use the id: dot stack <id>" -ForegroundColor Yellow
+      foreach ($f in $found | Select-Object -First 8) { Say ('{0,-40} {1}' -f $f.rows[0].id, $f.name) }
+      return $null
+    }
+    $k = Show-Menu "Which $Name?" @($found | ForEach-Object name) @($found | ForEach-Object { "$($_.rows[0].id)  $($_.rows[0].version)" }) -Filter
+    if ($null -eq $k) { return $null }
+    $app = $found[$k]
+  }
+  $ids = @($app.rows | ForEach-Object id)
+  # postgresql -> [postgresql]; a full id -> its last word, unless a stack has that name
+  $key = $Name.ToLower()
+  if ($key.Contains('.')) { $short = @($key -split '\.' | Where-Object { $_ -notmatch '^\d+$' })[-1]; if (-not $stacks.Contains($short)) { $key = $short } }
+  # its command, if winget says that this name is one
+  $cmd = if ($app.cmd -or @(& $find --command $key -e | Where-Object { $ids -contains $_.id })) { $key } else { '-' }
+  $desc = ($app.name -replace '[^\x20-\x7E]', '').Trim()
+  $new = ConvertFrom-StackText "[$key] $desc", "$($ids -join '|')  $cmd"
+  $new[$key].custom = $true
+  $stacks[$key] = $new[$key]
+  $script:wingetHave = $null   # asked before this app was known
+  Write-Host "  $Name -> $($app.name)  ($($app.key))" -ForegroundColor Green
+  $key
+}
+
+# Words -> stack names: a stack, 'all', an app's command (pnpm -> the node stack), or any app winget knows;
+# each with an optional @line/@version, which is remembered. Unknown ones end the script.
+function Resolve-Names([string[]]$Words) {
+  $list = @(); $bad = @()
+  foreach ($x in $Words) {
+    $nm, $spec = $x -split '@', 2
+    if ($nm -eq 'all') { $list += @($stacks.Keys); continue }
+    $app = $null
+    if ($stacks.Contains($nm)) { $list += $nm; $app = $stacks[$nm].apps[0] }
+    else {
+      foreach ($s in $stacks.Keys) {
+        foreach ($a in $stacks[$s].apps) {
+          $id = @($a.alts.id | Where-Object { $_ -eq $nm })[0]   # a full id picks that release line
+          if ($app -or -not ($id -or $a.cmd -eq $nm)) { continue }
+          $list += $s; $app = $a
+          if ($id) { Set-Pin $a $id 'latest' }
+        }
+      }
+      if (-not $app) {
+        $key = Add-CustomStack $nm
+        if (-not $key) { $bad += $x; continue }
+        $list += $key; $app = $stacks[$key].apps[0]
+      }
+    }
+    if ($spec) { Set-Spec $app $spec $x }
+  }
+  if ($bad) { Write-Host "  Unknown stack or app: $($bad -join ', '). Stacks: $($stacks.Keys -join ', '). Others: a name or id from winget search" -ForegroundColor Red; exit 1 }
+  , [string[]]@($list | Select-Object -Unique)
+}
+
 # Menu: which stacks. $null on Esc
 function Select-Stacks([switch]$First) {
   $names = @($stacks.Keys)
@@ -242,9 +315,15 @@ function Select-Stacks([switch]$First) {
   $notes = @($names | ForEach-Object { (@($(if (Test-Stack $_) { 'installed' }), (Get-PinNote $_)) | Where-Object { $_ }) -join ' - ' })
   $checked = if ($First) { @() } else { @(for ($i = 0; $i -lt $names.Count; $i++) { if ($chosen -contains $names[$i]) { $i } }) }
   $title = if ($First) { 'Optional stacks (more later: dot stack)' } else { 'Stacks to keep installed' }
+  $items += '{0,-8} {1}' -f 'other', 'any app in winget: type its name'
   $k = Show-Menu $title $items $notes -Multi -Checked $checked
   if ($null -eq $k) { return $null }
-  , [string[]]@($k | ForEach-Object { $names[$_] })
+  $picked = @($k | Where-Object { $_ -lt $names.Count } | ForEach-Object { $names[$_] })
+  if ($k -contains $names.Count) {
+    $typed = @("$(Read-Host '  Names, version optional (elixir postgresql@16)')" -split '[\s,]+' | Where-Object { $_ })
+    if ($typed) { $picked += Resolve-Names $typed }
+  }
+  , [string[]]@($picked | Select-Object -Unique)
 }
 
 # Menu, once per machine: mise or winget for the apps that can come from either
@@ -362,6 +441,7 @@ function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
   foreach ($n in $StackNames) {
     foreach ($a in $stacks[$n].apps) {
       foreach ($l in $a.alts) { $pins.Remove($l.id) }
+      if ($a.noCmd) { continue }
       $c = Get-Command $a.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
       if ($c) { Say "$($a.cmd) is still on PATH, not installed by dotfiles: $($c.Source)" }
     }
@@ -369,6 +449,8 @@ function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
   Save-Pins $pinFile $pins
   $script:chosen = @($chosen | Where-Object { $StackNames -notcontains $_ })
   Save-Chosen $script:chosen
+  foreach ($n in $StackNames) { if ($stacks[$n].custom) { $stacks.Remove($n) } }
+  Save-CustomStacks $dot $stacks
   Say "removed: $($StackNames -join ', ')"
 }
 
@@ -447,7 +529,7 @@ try {
   if ($Remembered) { $Names = $chosen; if (-not $Names) { return } }
 
   if (-not $Names -and -not $menu -or $Names -contains 'list') {
-    Write-Host "`nStacks  (dot stack: menu, dot stack <name[@version]...>: install, 'all' for every one)" -ForegroundColor Magenta
+    Write-Host "`nStacks  (dot stack: menu, dot stack <name[@version]...>: install these or any app in winget)" -ForegroundColor Magenta
     Write-Host "  node, python, bun, ... from: $manager  (dot stack manager mise | winget)" -ForegroundColor DarkGray
     foreach ($n in $stacks.Keys) {
       $ok = Test-Stack $n
@@ -459,21 +541,7 @@ try {
     return
   }
 
-  # names: a stack, 'all', or an app's command (pnpm -> the node stack), each with an optional @line/@version
-  $list = @(); $bad = @()
-  foreach ($x in $Names) {
-    $nm, $spec = $x -split '@', 2
-    if ($nm -eq 'all') { $list += @($stacks.Keys); continue }
-    $app = $null
-    if ($stacks.Contains($nm)) { $list += $nm; $app = $stacks[$nm].apps[0] }
-    else {
-      foreach ($s in $stacks.Keys) { foreach ($a in $stacks[$s].apps) { if (-not $app -and $a.cmd -eq $nm) { $list += $s; $app = $a } } }
-      if (-not $app) { $bad += $x; continue }
-    }
-    if ($spec) { Set-Spec $app $spec $x }
-  }
-  if ($bad) { Write-Host "  Unknown stack: $($bad -join ', '). Pick from: $($stacks.Keys -join ', ')" -ForegroundColor Red; exit 1 }
-  $list = @($list | Select-Object -Unique)
+  $list = Resolve-Names $Names
 }
 finally { Stop-VersionPrefetch }
 
@@ -488,7 +556,7 @@ foreach ($n in $list) {
     if (Test-MiseApp $a $manager) { Install-MiseApp $a $r; continue }
     $others = if ($a.exclusive) { @($a.alts | Where-Object { $_.id -ne $r.id } | ForEach-Object id) } else { @() }
     # a version, or a line other than what may already be on PATH: look the id up, don't trust the command
-    $byId = $r.version -or ($a.alts.Count -gt 1 -and ($r.chosen -or $changed))
+    $byId = $a.noCmd -or $r.version -or ($a.alts.Count -gt 1 -and ($r.chosen -or $changed))
     Install-App -Id $r.id -Cmd $a.cmd -Version $r.version -ById:$byId -Others $others
   }
 }
@@ -496,6 +564,7 @@ foreach ($n in $list) {
 if ($drop) { Remove-Stack $drop -Confirmed }
 if ($DryRun) { Say '(dry run: nothing installed or saved)'; return }
 if ($touched.Count) { Save-Pins $pinFile $pins }
+Save-CustomStacks $dot $stacks
 if (-not $Remembered) {
   $all = if ($menu) { $list } else { @(@($chosen) + @($list) | Select-Object -Unique) }
   $dropped = @($chosen | Where-Object { $all -notcontains $_ -and $drop -notcontains $_ })
