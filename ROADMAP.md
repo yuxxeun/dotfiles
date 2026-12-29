@@ -9,7 +9,8 @@ Size: **S** under an hour, **M** an evening, **L** a weekend. Tick a box in the 
 - [x] **S** `actions/checkout` 4 → 7.
 - [x] **S** *Upstream themes* works on GitHub: on 2026-12-28 it reported that Omarchy dropped Retro '82 (kept here) and has six new themes.
 - [ ] **S** Pick from the new Omarchy themes: `afterglow` `omac-os-9` `omac-os-x` `omadore-64` `omarchy-95` `omiga-workbench`.
-- [x] **S** `dot stack rm` said "removed" and forgot the app even when winget failed to uninstall it. It now tries twice, and keeps the app on the list if it is still there. It also deletes the dead link winget leaves for some apps although it reports success (`yq` on GitHub's runners).
+- [x] **S** `dot stack rm` said "removed" and forgot the app even when winget failed to uninstall it. It now tries twice, and keeps the app on the list if it is still there. Dead links in WinGet's Links folder are deleted too.
+- [ ] **S** On GitHub's runners winget says `yq` is uninstalled, yet it stays (it goes away fine on a normal PC). The last step of CI's `stacks-install` job records the facts.
 - [ ] **S** Confirm that erased letters no longer stay on screen in Hyper. WebGL was turned off for it, but the glitch was never reproduced.
 - [x] **S** Java 26 and 27 added; 25 (LTS) stays the default.
 - [ ] **S** Remove `img/basement.jpeg` and `img/gray.jpg` if they aren't needed: nothing uses them.

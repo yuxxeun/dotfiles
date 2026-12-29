@@ -393,7 +393,7 @@ function Get-InstalledVersion([string]$Id) {
 }
 
 # winget can uninstall a portable app, say it went well, and leave its command behind in WinGet\Links: a link
-# to a file that is gone (seen with yq on GitHub's runners). Deletes only such dead links of this id; returns them.
+# to a file that is gone. Deletes only such dead links of this id; returns them.
 function Remove-DeadLink([string]$Id, [string[]]$Dirs = @("$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:ProgramFiles\WinGet\Links")) {
   foreach ($l in Get-ChildItem $Dirs -Force -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -eq 'SymbolicLink' }) {
     $to = "$(@($l.Target)[0])"
