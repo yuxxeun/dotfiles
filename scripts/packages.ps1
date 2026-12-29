@@ -59,10 +59,17 @@ function Assert-Winget {
 function Write-Result([string]$Tool, [int]$Code, [string]$Done = 'installed') {
   if ($Code -ne 0) { Write-Host " failed ($Tool $Code)" -ForegroundColor Yellow } else { Write-Host " $Done" -ForegroundColor DarkGray }
 }
+# Uninstall with winget; is it gone? Tried twice: a program in use, or one a virus scanner holds, fails at first
 function Remove-App($id, $why) {
   Write-Host "  removing $id ($why) ..." -ForegroundColor DarkGray -NoNewline
-  winget uninstall --id $id -e --silent --accept-source-agreements --disable-interactivity | Out-Null
-  Write-Result winget $LASTEXITCODE 'done'
+  foreach ($try in 1, 2) {
+    winget uninstall --id $id -e --silent --accept-source-agreements --disable-interactivity | Out-Null
+    $code = if ($LASTEXITCODE -eq -1978335212) { 0 } else { $LASTEXITCODE }   # not installed (any more)
+    if ($code -eq 0) { break }
+    if ($try -eq 1) { Start-Sleep -Seconds 3 }
+  }
+  Write-Result winget $code 'done'
+  $code -eq 0
 }
 
 # Install one app with winget. -Version: that exact version, else the newest.
@@ -77,11 +84,11 @@ function Install-App {
   $have = Get-InstalledVersion $Id
   if ($have -and (-not $Version -or $have -eq $Version)) { Say "$Id $have (already)"; return }
   if ($DryRun) { Say "$what (would $(if ($have) { "replace $have" } else { 'install' }))"; return }
-  foreach ($o in $Others) { if (Get-InstalledVersion $o) { Remove-App $o "switching to $Id" } }
+  foreach ($o in $Others) { if (Get-InstalledVersion $o) { $null = Remove-App $o "switching to $Id" } }
   $verb = 'install'
   if ($have) {
     # winget won't put an older version over a newer one: remove it first
-    if ((Compare-Version $Version $have) -lt 0) { Remove-App $Id "going back from $have" } else { $verb = 'upgrade' }
+    if ((Compare-Version $Version $have) -lt 0) { $null = Remove-App $Id "going back from $have" } else { $verb = 'upgrade' }
   }
   $at = if ($Version) { @('--version', $Version) } else { @() }
   Write-Host "  $what ..." -ForegroundColor DarkGray -NoNewline
@@ -411,6 +418,7 @@ function Get-RemovePlan($n) {
   }
 }
 
+$script:stuck = @()   # stacks winget could not uninstall
 function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
   $plan = @(foreach ($n in $StackNames) { Get-RemovePlan $n })
   if ($plan) {
@@ -424,7 +432,7 @@ function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
     $ErrorActionPreference = 'Continue'
     foreach ($p in $plan) {
       switch ($p.kind) {
-        'winget' { Remove-App $p.what 'dot stack rm' }
+        'winget' { if (-not (Remove-App $p.what 'dot stack rm')) { $script:stuck += @($StackNames | Where-Object { $stacks[$_].apps -contains $p.app }) } }
         'mise' { Write-Host "  mise unuse -g $($p.what) ..." -ForegroundColor DarkGray -NoNewline; mise unuse -g $p.what 2>&1 | Out-Null; Write-Result mise $LASTEXITCODE 'done' }
         'corepack' {
           $cp = Get-Cli corepack
@@ -437,6 +445,12 @@ function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
     Update-Path
   }
   elseif ($DryRun) { Say '(dry run: nothing to remove)'; return }
+  # still installed: keep it on the list, so `dot stack rm` can be run again
+  if ($script:stuck) {
+    Write-Host "  Not removed: $($script:stuck -join ', '). Close the app, then: dot stack rm $($script:stuck -join ' ')" -ForegroundColor Yellow
+    $StackNames = @($StackNames | Where-Object { $script:stuck -notcontains $_ })
+    if (-not $StackNames) { return }
+  }
   foreach ($n in $StackNames) {
     foreach ($a in $stacks[$n].apps) {
       foreach ($l in $a.alts) { $pins.Remove($l.id) }
@@ -496,6 +510,7 @@ if ($Names -and $Names[0] -eq 'rm') {
   $bad = @($rm | Where-Object { -not $stacks.Contains($_) })
   if (-not $rm -or $bad) { Write-Host "  dot stack rm <stack...>  (from: $($stacks.Keys -join ', '))" -ForegroundColor Red; exit 1 }
   Remove-Stack $rm
+  if ($script:stuck) { exit 1 }
   return
 }
 
@@ -566,6 +581,7 @@ if ($touched.Count) { Save-Pins $pinFile $pins }
 Save-CustomStacks $dot $stacks
 if (-not $Remembered) {
   $all = if ($menu) { $list } else { @(@($chosen) + @($list) | Select-Object -Unique) }
+  $all = @($all) + $script:stuck
   $dropped = @($chosen | Where-Object { $all -notcontains $_ -and $drop -notcontains $_ })
   if ($dropped) { Say "no longer kept up to date: $($dropped -join ', ') (still installed; dot stack rm <name> uninstalls)" }
   Save-Chosen $all

@@ -233,14 +233,17 @@ jobs:
           Test-That (-not ((Test-Path packages\versions.local) -and (Select-String packages\versions.local -Pattern 'Oven-sh' -Quiet))) 'bun pin dropped'
           # an app in no stack, by name. It must not be there before, or nothing is installed or removed
           function Get-Where($cmd) { "$((Get-Command $cmd -All -ErrorAction SilentlyContinue | ForEach-Object Source) -join '; ')" }
-          "::notice::yq on this runner before any install: '$(Get-Where yq)'"
-          Test-That (-not (Get-Where glow)) "glow not there yet ($(Get-Where glow))"
-          .\scripts\packages.ps1 glow; Update-Path
-          Test-That (Get-Where glow) 'glow installed by name'
-          Test-That (Select-String packages\custom.local -Pattern 'charmbracelet\.glow' -Quiet) 'glow remembered'
-          $said = .\scripts\packages.ps1 rm glow -Yes *>&1 | Out-String; $said; Update-Path
-          Test-That (-not (Get-Where glow)) "glow uninstalled (at: $(Get-Where glow); rm said: $($said -replace '\s+', ' '))"
-          Test-That (-not (Test-Path packages\custom.local)) 'glow no longer kept'
+          # glow is a zip, yq a bare .exe: winget installs and removes them differently
+          foreach ($x in @{ cmd = 'glow'; id = 'charmbracelet.glow' }, @{ cmd = 'yq'; id = 'MikeFarah.yq' }) {
+            $c = $x.cmd
+            Test-That (-not (Get-Where $c)) "$c not there yet ($(Get-Where $c))"
+            .\scripts\packages.ps1 $c; Update-Path
+            Test-That (Get-Where $c) "$c installed by name"
+            Test-That (Select-String packages\custom.local -SimpleMatch $x.id -Quiet) "$c remembered"
+            $said = .\scripts\packages.ps1 rm $c -Yes *>&1 | Out-String; $said; Update-Path
+            Test-That (-not (Get-Where $c)) "$c uninstalled (at: $(Get-Where $c); rm said: $($said -replace '\s+', ' '))"
+            Test-That (-not (Test-Path packages\custom.local)) "$c no longer kept"
+          }
 
       - name: mise - a Node version per project, pnpm through Corepack
         shell: powershell
