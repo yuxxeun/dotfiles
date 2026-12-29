@@ -239,7 +239,7 @@ jobs:
             Test-That (-not (Get-Where $c)) "$c not there yet ($(Get-Where $c))"
             .\scripts\packages.ps1 $c; Update-Path
             Test-That (Get-Where $c) "$c installed by name"
-            Test-That (Select-String packages\custom.local -SimpleMatch $x.id -Quiet) "$c remembered"
+            Test-That (Select-String packages\custom.local -Pattern $x.id -SimpleMatch -Quiet) "$c remembered"
             $said = .\scripts\packages.ps1 rm $c -Yes *>&1 | Out-String; $said; Update-Path
             Test-That (-not (Get-Where $c)) "$c uninstalled (at: $(Get-Where $c); rm said: $($said -replace '\s+', ' '))"
             Test-That (-not (Test-Path packages\custom.local)) "$c no longer kept"
