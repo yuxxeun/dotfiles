@@ -197,3 +197,19 @@ Describe 'Any app by name' {
     $s['pg'].apps[0].alts.label -join ' ' | Should -Be '18 17'
   }
 }
+
+Describe 'Remove-DeadLink' {
+  It 'deletes only dead links of that app' {
+    $links = "$TestDrive\Links"; $pk = "$TestDrive\WinGet\Packages"
+    New-Item -ItemType Directory $links, "$pk\A.live_src", "$pk\A.dead_src", "$pk\B.dead_src" -Force | Out-Null
+    foreach ($n in 'A.live', 'A.dead', 'B.dead') {
+      Set-Content "$pk\${n}_src\x.exe" 'x'
+      New-Item -ItemType SymbolicLink "$links\$n.exe" -Target "$pk\${n}_src\x.exe" | Out-Null
+    }
+    Set-Content "$links\plain.exe" 'x'
+    Remove-Item "$pk\A.dead_src\x.exe", "$pk\B.dead_src\x.exe"
+    Remove-DeadLink 'A.live' $links | Should -BeNullOrEmpty
+    Remove-DeadLink 'A.dead' $links | Should -Be "$links\A.dead.exe"
+    (Get-ChildItem $links -Force).Name -join ' ' | Should -Be 'A.live.exe B.dead.exe plain.exe'
+  }
+}

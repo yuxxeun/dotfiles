@@ -392,6 +392,15 @@ function Get-InstalledVersion([string]$Id) {
   $null
 }
 
+# winget can uninstall a portable app, say it went well, and leave its command behind in WinGet\Links: a link
+# to a file that is gone (seen with yq on GitHub's runners). Deletes only such dead links of this id; returns them.
+function Remove-DeadLink([string]$Id, [string[]]$Dirs = @("$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:ProgramFiles\WinGet\Links")) {
+  foreach ($l in Get-ChildItem $Dirs -Force -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -eq 'SymbolicLink' }) {
+    $to = "$(@($l.Target)[0])"
+    if ($to -like "*\WinGet\Packages\${Id}_*" -and -not (Test-Path -LiteralPath $to)) { [IO.File]::Delete($l.FullName); $l.FullName }
+  }
+}
+
 # Installed versions of many winget ids from one `winget list` (id -> version; missing = not installed)
 function Get-WingetInstalled([string[]]$Ids) {
   $ErrorActionPreference = 'Continue'

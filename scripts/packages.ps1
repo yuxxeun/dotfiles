@@ -69,6 +69,7 @@ function Remove-App($id, $why) {
     if ($try -eq 1) { Start-Sleep -Seconds 3 }
   }
   Write-Result winget $code 'done'
+  if ($code -eq 0) { foreach ($l in Remove-DeadLink $id) { Say "winget left a dead link behind, deleted: $l" } }
   $code -eq 0
 }
 
@@ -456,7 +457,8 @@ function Remove-Stack([string[]]$StackNames, [switch]$Confirmed) {
       foreach ($l in $a.alts) { $pins.Remove($l.id) }
       if ($a.noCmd) { continue }
       $c = Get-Command $a.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($c) { Say "$($a.cmd) is still on PATH, not installed by dotfiles: $($c.Source)" }
+      if ($c -and $c.Source -like '*\WinGet\Links\*') { Write-Host "  winget left $($a.cmd) behind: $($c.Source)" -ForegroundColor Yellow }
+      elseif ($c) { Say "$($a.cmd) is still on PATH, not installed by dotfiles: $($c.Source)" }
     }
   }
   Save-Pins $pinFile $pins

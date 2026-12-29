@@ -241,7 +241,9 @@ jobs:
             Test-That (Get-Where $c) "$c installed by name"
             Test-That (Select-String packages\custom.local -Pattern $x.id -SimpleMatch -Quiet) "$c remembered"
             $said = .\scripts\packages.ps1 rm $c -Yes *>&1 | Out-String; $said; Update-Path
-            Test-That (-not (Get-Where $c)) "$c uninstalled (at: $(Get-Where $c); rm said: $($said -replace '\s+', ' '))"
+            if ($said -match 'left') { "::notice::$($said -replace '\s+', ' ')" }
+            $left = Get-Item "$env:LOCALAPPDATA\Microsoft\WinGet\Links\$c.exe" -Force -ErrorAction SilentlyContinue
+            Test-That (-not (Get-Where $c)) "$c uninstalled (at: $(Get-Where $c); link '$($left.LinkType)' to '$($left.Target)', $($left.Length) bytes; rm said: $($said -replace '\s+', ' '))"
             Test-That (-not (Test-Path packages\custom.local)) "$c no longer kept"
           }
 
