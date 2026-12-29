@@ -35,8 +35,8 @@ Rustlang.Rustup             rustup
 BrechtSanders.WinLibs.POSIX.UCRT gcc
 Kitware.CMake               cmake
 
-[java] Java (Temurin JDK 25, 21, 17, 11)
-EclipseAdoptium.Temurin.25.JDK|EclipseAdoptium.Temurin.21.JDK|EclipseAdoptium.Temurin.17.JDK|EclipseAdoptium.Temurin.11.JDK java mise=java:temurin-
+[java] Java (Temurin JDK 25 LTS, 27, 26, 21, 17, 11)
+EclipseAdoptium.Temurin.25.JDK|EclipseAdoptium.Temurin.27.JDK|EclipseAdoptium.Temurin.26.JDK|EclipseAdoptium.Temurin.21.JDK|EclipseAdoptium.Temurin.17.JDK|EclipseAdoptium.Temurin.11.JDK java mise=java:temurin-
 
 [dotnet] .NET SDK (10 LTS, 11, 9, 8)
 Microsoft.DotNet.SDK.10|Microsoft.DotNet.SDK.11|Microsoft.DotNet.SDK.9|Microsoft.DotNet.SDK.8 dotnet

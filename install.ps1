@@ -16,7 +16,6 @@ $Dot  = $PSScriptRoot
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 $Stamp = Get-Date -Format yyyyMMdd-HHmmss
 
-function Say($m)  { Write-Host "  $m" -ForegroundColor DarkGray }
 function Step($m) { Write-Host "`n> $m" -ForegroundColor Magenta }
 function Warn($m) { Write-Host "  ! $m" -ForegroundColor Yellow }
 function Write-Text($path, $text) {
@@ -200,7 +199,7 @@ if ($clink) {
   Say 'cmd.exe linked (Clink)'
 } else { Warn 'Clink not found - cmd.exe keeps its default prompt' }
 
-# Git Bash's own window (mintty): same Catppuccin theme + Nerd Font
+# Git Bash's own window (mintty): same theme + Nerd Font
 Backup "$HOME\.minttyrc"
 # font + starting window size fitted to this screen (dot font-size N to pick the font yourself)
 $Fit = & "$Dot\scripts\font-size.ps1" -Fit
@@ -221,7 +220,7 @@ Say 'Git Bash window (mintty) themed'
 # Classic console window (conhost): used by admin shortcuts and apps that open their own console
 & "$Dot\scripts\console.ps1"
 
-# VS Code (+ forks) and Hyper: Catppuccin theme/icons, Nerd Font, indentation
+# VS Code (+ forks) and Hyper: theme, icons, Nerd Font, indentation
 & "$Dot\scripts\editors.ps1"
 
 # Git: shared settings + aliases, included at the top of ~/.gitconfig so your own lines win

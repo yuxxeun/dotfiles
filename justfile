@@ -53,7 +53,7 @@ logo image *args:
     Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{replace(image, "'", "''")}}' {{args}}
     & '{{dot}}\scripts\show.ps1'
 
-# same, in Catppuccin grey tones (--tones 6 for fewer)
+# same, in the theme's grey tones (--tones 6 for fewer)
 logo-grey image *args:
     Set-Location '{{invocation_directory_native()}}'; python '{{ff}}\photo2logo.py' '{{replace(image, "'", "''")}}' --style grey {{args}}
     & '{{dot}}\scripts\show.ps1'

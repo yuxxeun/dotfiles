@@ -1,5 +1,7 @@
 # Shared helpers, dot-sourced by install.ps1 and the scripts.
 
+function Say($m, $c = 'DarkGray') { Write-Host "  $m" -ForegroundColor $c }
+
 # Copy <path> to <path>.bak-<timestamp> before it is replaced. Skipped when the file is the
 # same as its newest backup. Keeps the newest $Keep backups plus the oldest one (the file as it was
 # before dotfiles, which dot uninstall puts back).

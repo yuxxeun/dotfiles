@@ -10,7 +10,6 @@ $ErrorActionPreference = 'Continue'
 $dot = Split-Path $PSScriptRoot
 . "$PSScriptRoot\lib.ps1"
 $docs = [Environment]::GetFolderPath('MyDocuments')
-function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 
 # files install.ps1 wrote: put the pre-dotfiles copy back, or remove ours
 $written = @("$HOME\.bashrc", "$HOME\.bash_profile", "$HOME\.minttyrc", "$HOME\.vimrc", "$HOME\.wezterm.lua", "$env:LOCALAPPDATA\nvim\init.lua",

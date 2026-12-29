@@ -93,7 +93,7 @@ When several apps fit, a menu asks which one. They are kept like any stack (`lis
 **Versions.** `dot stack` opens a menu: tick the stacks with the arrow keys and Space, then choose
 *pick a line / version* to say which Node, Python, Bun, pnpm, ... you want. Two steps per app:
 
-- **Release line**: Node `LTS` `24` `22` `20` `current`, Python `3.15`…`3.12`, Java `25` `21` `17` `11`,
+- **Release line**: Node `LTS` `24` `22` `20` `current`, Python `3.15`…`3.12`, Java `25` `27` `26` `21` `17` `11`,
   .NET `10` `11` `9` `8`, PHP `8.6`…`8.3`, Ruby `4.0` `3.4` `3.3`. `dot upgrade` keeps it up to date within that line.
 - **Version**: every version is listed, newest first; type to search (`22.1` finds 22.19.0, 22.1.0, ...).
   *newest* follows updates; an exact one such as Bun `1.2.23` stays put on `dot upgrade`.
@@ -297,8 +297,8 @@ scripts/    what install.ps1 and `dot` run
 - **Kept alive.** CI also runs every Monday, so a winget id, extension or tool that changed upstream shows up
   as a failed run even in a quiet week. [Dependabot](.github/dependabot.yml) sends one pull request a week when the
   GitHub Actions used here have new versions. The [upstream workflow](.github/workflows/upstream.yml) compares the
-  themes with their sources every Monday and fails, with a report in its summary, on changed colours, new
-  Omarchy themes or VS Code theme extensions that disappeared.
+  themes with their sources every Monday. Changed colours, dropped themes or VS Code theme extensions that
+  disappeared fail it, with a report in its summary; new Omarchy themes are a warning.
 
 ## Roadmap
 

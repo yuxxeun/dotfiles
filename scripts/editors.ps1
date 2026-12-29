@@ -2,7 +2,6 @@
 # VS Code (and forks), Hyper. Merges into existing settings; your other settings stay.
 $dot = Split-Path $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 . "$PSScriptRoot\lib.ps1"
 function Backup($p) { Backup-File $p | Out-Null }   # skips unchanged files, keeps the first + newest 3
 

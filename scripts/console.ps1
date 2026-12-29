@@ -3,10 +3,10 @@
 # on a shortcut, or an old app that starts its own console.
 $fit = & "$PSScriptRoot\font-size.ps1" -Fit   # font + window size fitted to this screen
 $FontSize = [math]::Round($fit.Pt * 10 / 7)       # cell height in px: 14 pt -> 20 px
-function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
+. "$PSScriptRoot\lib.ps1"
 
 # Console colour table order: black, blue, green, cyan, red, magenta, yellow, white, then bright.
-# Slot 0 is the background (base) and slot 7 the default text, so ScreenColors 0x07 = Catppuccin.
+# Slot 0 is the background (base) and slot 7 the default text, so ScreenColors 0x07 = the theme.
 $th = & "$PSScriptRoot\theme.ps1" -Get; $c = $th.P; $a = $th.Ansi
 $hex = $c.base, $c.blue, $c.green, $c.teal, $c.red, $c.mauve, $c.yellow, $c.text,
        $a[8], $c.blue, $c.green, $c.teal, $c.red, $c.mauve, $c.yellow, $a[15]

@@ -177,7 +177,7 @@
     "mantle": "#191919", "crust": "#121212"
   },
   "retro-82": {
-    "name": "Retro '82", "label": "Retro '82", "dark": true, "scheme": "Retro '82", "vscode": "Retro '82", "vscodeExt": "oldjobobo.retro-82-theme", "from": "omarchy",
+    "name": "Retro '82", "label": "Retro '82", "dark": true, "scheme": "Retro '82", "vscode": "Retro '82", "vscodeExt": "oldjobobo.retro-82-theme", "from": "omarchy", "kept": true,
     "rosewater": "#faa968", "flamingo": "#f85525", "pink": "#3f8f8a", "mauve": "#3f8f8a", "red": "#f85525", "maroon": "#f85525",
     "peach": "#faa968", "yellow": "#e97b3c", "green": "#028391", "teal": "#8cbfb8", "sky": "#8cbfb8", "sapphire": "#8cbfb8",
     "blue": "#3f8f8a", "lavender": "#faa968", "text": "#f6dcac", "subtext1": "#a7c9c6", "subtext0": "#73aca8", "overlay2": "#5ea09c",

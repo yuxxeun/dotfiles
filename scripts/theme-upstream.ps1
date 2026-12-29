@@ -4,6 +4,7 @@
 #   theme-upstream.ps1 -Markdown f also write the report as Markdown to f (the weekly workflow shows it)
 # Checked: the 4 Catppuccin flavours (catppuccin/palette), every theme marked "from": "omarchy" (Omarchy's
 # themes/<name>/colors.toml, mapped the same way as when they were added), and every vscodeExt in the marketplace.
+# "kept": true = Omarchy dropped the theme and we keep it on purpose: not reported any more.
 # Rose Pine, Nord, Everforest, Kanagawa and Tokyo Night have fixed palettes and are not checked.
 param([switch]$Fix, [string]$Markdown)
 $ErrorActionPreference = 'Stop'
@@ -69,7 +70,7 @@ try {
   # Omarchy themes we carry under our own name, from their original source
   $alias = 'catppuccin', 'catppuccin-latte', 'everforest', 'kanagawa', 'nord', 'rose-pine', 'tokyo-night'
   $newThemes = @($upstream | Where-Object { $ours -notcontains $_ -and $alias -notcontains $_ })
-  $goneThemes = @($ours | Where-Object { $upstream -notcontains $_ })
+  $goneThemes = @($ours | Where-Object { $upstream -notcontains $_ -and -not $themes.$_.kept })
   foreach ($k in $ours | Where-Object { $upstream -contains $_ }) {
     $toml = Get-Web "https://raw.githubusercontent.com/$($repo.full_name)/$($repo.default_branch)/themes/$k/colors.toml"
     Compare-Palette $k (ConvertFrom-Omarchy $toml)

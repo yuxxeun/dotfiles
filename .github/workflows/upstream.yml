@@ -1,7 +1,7 @@
 name: Upstream themes
 # Every Monday: are config/themes.json's colours still what Catppuccin and Omarchy ship, are there new Omarchy
-# themes, do the VS Code theme extensions still exist? A difference fails the run, so GitHub notifies you;
-# the report is in the run's summary. Take changed colours with `dot theme-check -Fix`.
+# themes, do the VS Code theme extensions still exist? Changed or removed ones fail the run, so GitHub notifies
+# you; new themes are only a warning. The report is in the run's summary. Take changed colours with `dot theme-check -Fix`.
 on:
   schedule:
     - cron: '41 3 * * 1'
@@ -14,7 +14,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compare with upstream
         shell: pwsh
@@ -28,9 +28,9 @@ jobs:
           if [ ! -s report.md ]; then echo "::notice::themes match upstream"; exit 0; fi
           cat report.md >> "$GITHUB_STEP_SUMMARY"
           text=$(tr -d '\r' < report.md | awk '{ printf "%s%%0A", $0 }')
-          # a source that couldn't be reached is not a change
-          if grep '^### ' report.md | grep -qv '^### Could not check'; then
+          # a source that couldn't be reached is not a change, and a new Omarchy theme breaks nothing
+          if grep '^### ' report.md | grep -qvE '^### (Could not check|New Omarchy themes)'; then
             echo "::error title=Upstream theme changes::$text"
             exit 1
           fi
-          echo "::warning title=Not everything could be checked::$text"
+          echo "::warning title=Upstream themes::$text"

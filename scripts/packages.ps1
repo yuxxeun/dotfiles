@@ -32,7 +32,6 @@ $managerFile = "$dot\packages\manager.local"
 $binDir = "$env:LOCALAPPDATA\dotfiles\bin"          # Corepack's pnpm shims
 $shimDir = "$env:LOCALAPPDATA\mise\shims"           # mise's node, python, ...
 . "$PSScriptRoot\lib.ps1"
-function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 # PATH as a new terminal gets it: mise shims and dotfiles\bin first (the shells put them there too)
 function Update-Path {
   $pre = @($shimDir, $binDir | Where-Object { Test-Path $_ })

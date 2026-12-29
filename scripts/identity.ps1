@@ -9,7 +9,7 @@
 param([string]$Action = 'list', [string]$Name, [string]$FullName, [string]$Email, [string]$Folder, [string]$Cwd = $PWD.Path)
 $ErrorActionPreference = 'Continue'   # git writes notes to stderr; Windows PowerShell would treat them as fatal
 $dir = Join-Path $HOME '.config\git\identities'
-function Say($m, $c = 'DarkGray') { Write-Host "  $m" -ForegroundColor $c }
+. "$PSScriptRoot\lib.ps1"
 function Get-IdFile($n) { Join-Path $dir "$n.gitconfig" }
 function Fwd($p) { $p -replace '\\', '/' }
 function Read-Id($file) {

@@ -1,15 +1,17 @@
 # Roadmap
 
-What comes next, and what keeps this repo working once the features are done. Last reviewed: 2026-12-24.
+What comes next, and what keeps this repo working once the features are done. Last reviewed: 2026-12-29.
 
 Size: **S** under an hour, **M** an evening, **L** a weekend. Tick a box in the commit that finishes it.
 
 ## Now: finish what is half done
 
-- [ ] **S** Merge the Dependabot pull request for `actions/checkout` 4 → 7 (CI passed on it).
-- [ ] **S** Run the *Upstream themes* workflow once by hand. Its first scheduled run failed and the fixed version hasn't run on GitHub yet.
+- [x] **S** `actions/checkout` 4 → 7.
+- [x] **S** *Upstream themes* works on GitHub: on 2026-12-28 it reported that Omarchy dropped Retro '82 (kept here) and has six new themes.
+- [ ] **S** Pick from the new Omarchy themes: `afterglow` `omac-os-9` `omac-os-x` `omadore-64` `omarchy-95` `omiga-workbench`.
+- [ ] **S** Find out why `dot stack rm yq` left `yq` behind in CI on 2026-12-24 (`glow` is removed fine).
 - [ ] **S** Confirm that erased letters no longer stay on screen in Hyper. WebGL was turned off for it, but the glitch was never reproduced.
-- [ ] **S** Decide about Java: winget has 26 and 27, `packages/stacks.txt` stops at 25 (LTS). Either add them, or make `dot stack-check` ignore non-LTS lines so the warning means something again.
+- [x] **S** Java 26 and 27 added; 25 (LTS) stays the default.
 - [ ] **S** Remove `img/basement.jpeg` and `img/gray.jpg` if they aren't needed: nothing uses them.
 - [ ] **S** Tag `v1.0.0` and publish a GitHub release, so there is a known good version to go back to.
 
@@ -23,13 +25,13 @@ Size: **S** under an hour, **M** an evening, **L** a weekend. Tick a box in the 
 
 ## Code smells
 
-- [ ] **S** `Say` is defined in 7 scripts, `Backup` and `Update-Path` in 2 each. Move them to `scripts/lib.ps1`.
+- [x] **S** `Say` was defined in 7 scripts; now once, in `scripts/lib.ps1`. `Backup` and `Update-Path` stay double: the two versions do different things.
 - [ ] **M** `Show-Menu` in `scripts/lib.ps1` is 106 lines. Split reading keys, filtering and drawing.
 - [ ] **M** `install.ps1` does everything in one 330-line file. One function per part (shells, git, Windows Terminal), so each can be tested alone.
 - [ ] **M** Choosing the logo is written three times (bash, PowerShell, cmd). Let the installer write the chosen files down once; the shells only read them.
 - [ ] **S** Messages mix Indonesian and English. Pick one language.
 - [ ] **S** Five empty `catch {}` blocks hide errors. Say why ignoring is fine, or print a warning.
-- [ ] **S** Comments that still say "Catppuccin theme" where any theme is meant.
+- [x] **S** Comments that still say "Catppuccin theme" where any theme is meant.
 - [ ] **S** Fix PSScriptAnalyzer's unused variables and parameters, then let CI fail on those rules. `Write-Host` is fine here.
 
 ## Later: features

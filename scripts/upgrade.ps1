@@ -20,7 +20,6 @@ if ($Log) {
   Start-Transcript -Path "$env:LOCALAPPDATA\dotfiles\stack-upgrade.log" -Append | Out-Null
 }
 function Read-Ids($lines) { foreach ($l in $lines) { $l = $l.Trim(); if ($l -and -not $l.StartsWith('#') -and -not $l.StartsWith('[')) { ($l -split '\s+')[0] } } }
-function Say($m) { Write-Host "  $m" -ForegroundColor DarkGray }
 # A tool's command: Corepack's shim when it is set up, else whatever is on PATH
 function Get-ToolExe([string]$Tool) {
   if (Test-Path "$binDir\$Tool.cmd") { "$binDir\$Tool.cmd" } else { Find-Cli $Tool }
