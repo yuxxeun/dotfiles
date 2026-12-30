@@ -14,6 +14,7 @@ if ([IO.File]::GetLastWriteTimeUtc("$env:DOTFILES\config\starship.toml") -gt $sc
 }
 $env:STARSHIP_CONFIG = if ([IO.File]::Exists($sc)) { $sc } else { "$env:DOTFILES\config\starship.toml" }
 Remove-Variable sc, scDate
+if (-not $env:STARSHIP_LOG) { $env:STARSHIP_LOG = 'error' }   # no [WARN] lines above the prompt
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 # Find the tools used below with plain file checks on PATH (Get-Command costs ~200 ms on first use)
 $script:apps = @{}

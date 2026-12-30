@@ -20,6 +20,7 @@ local themed = (os.getenv("LOCALAPPDATA") or "") .. "\\dotfiles\\starship.toml"
 local tf = io.open(themed, "r")
 if tf then tf:close(); os.setenv("STARSHIP_CONFIG", themed)
 else os.setenv("STARSHIP_CONFIG", dot .. "\\config\\starship.toml") end
+if not os.getenv("STARSHIP_LOG") then os.setenv("STARSHIP_LOG", "error") end   -- no [WARN] lines above the prompt
 
 -- no bell (Windows Terminal flashes the screen on it) when Tab or a key does nothing
 if rl and rl.setvariable then rl.setvariable("bell-style", "none") end

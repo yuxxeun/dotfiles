@@ -16,6 +16,7 @@ if [ "$DOTFILES/config/starship.toml" -nt "$_sc" ] || [ "$DOTFILES/config/themes
 fi
 if [ -f "$_sc" ]; then export STARSHIP_CONFIG="$_sc"; else export STARSHIP_CONFIG="$DOTFILES/config/starship.toml"; fi
 unset _sc
+export STARSHIP_LOG="${STARSHIP_LOG:-error}"   # no [WARN] lines above the prompt
 export BAT_THEME="ansi"
 export LANG=en_US.UTF-8
 

@@ -3,6 +3,10 @@
 # Minimal & crisp · Catppuccin. The palette below is the fallback: shells use a copy with the `dot theme` palette.
 # Nerd Font icons are written as \uXXXX escapes so they survive any editor.
 add_newline = true
+# The defaults (30 and 500 ms) are too short for a slow or busy disk: missing icons and "timed out" warnings.
+# These are upper limits, a fast folder doesn't wait for them.
+scan_timeout = 500
+command_timeout = 1500
 palette = "mocha"
 
 # Line 1: where you are + git on the left; $fill pushes the rest (languages, duration, clock)
@@ -172,8 +176,7 @@ time_format = "%H:%M"
 format = "[\uf017 $time](text)"
 
 [character]
-# Nerd Font cat (md-cat, U+F011B) - turns red when the last command failed.
-# Other animals in the font: \U000F0A43 dog, \U000F0EC0 penguin, \U000F0907 rabbit,
-# \U000F01E5 duck, \U000F03D2 owl, \U000F0CD7 turtle,  paw
-success_symbol = "[\U000F011B ❯](bold mauve)"
-error_symbol = "[\U000F011B ❯](bold red)"
+# A lambda, as in functional programming; turns red when the last command failed.
+# For an icon instead: \U000F011B cat, \U000F0A43 dog, \U000F0EC0 penguin, \U000F0907 rabbit, \U000F03D2 owl
+success_symbol = "[\u03bb \u276f](bold mauve)"
+error_symbol = "[\u03bb \u276f](bold red)"
