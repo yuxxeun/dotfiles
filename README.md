@@ -283,9 +283,10 @@ scripts/    what install.ps1 and `dot` run
   `%LOCALAPPDATA%\dotfiles\cache` and rebuilt on `dot update`.
 - **Updates.** Once a day a new terminal checks GitHub in the background; when this repo is behind, the
   greeting says so. `dot update` pulls and applies.
-- **Erased letters that stay on screen.** Hyper draws without WebGL and Windows Terminal repaints the whole
-  window on every change (`webGLRenderer`, `rendering.disablePartialInvalidation`): partial GPU repaints can
-  leave a deleted letter behind.
+- **Hyper: slow to open, erased letters that stay on screen.** Hyper draws without WebGL and without ligatures
+  (`webGLRenderer`, `disableLigatures`). Its ligature add-on opens every installed font at start, which took 14 s
+  for 422 fonts on a cold disk. Windows Terminal repaints the whole window on every change
+  (`rendering.disablePartialInvalidation`).
 - **Moved the folder?** Run `dot apply` from the new place.
 - **Uninstall.** `dot uninstall` restores the files from before dotfiles and unhooks cmd, git and the
   environment. Apps, fonts and this folder stay.

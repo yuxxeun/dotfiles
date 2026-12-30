@@ -11,7 +11,7 @@ Size: **S** under an hour, **M** an evening, **L** a weekend. Tick a box in the 
 - [ ] **S** Pick from the new Omarchy themes: `afterglow` `omac-os-9` `omac-os-x` `omadore-64` `omarchy-95` `omiga-workbench`.
 - [x] **S** `dot stack rm` said "removed" and forgot the app even when winget failed to uninstall it. It now tries twice, and keeps the app on the list if it is still there.
 - [x] **S** `yq` stayed after `dot stack rm` on GitHub's runners: their older winget (1.11) answers "not installed" when asked by id, and that was taken for success. It is now removed by its product code.
-- [ ] **S** Confirm that erased letters no longer stay on screen in Hyper. WebGL was turned off for it, but the glitch was never reproduced.
+- [ ] **S** Confirm that erased letters no longer stay on screen in Hyper. Turning WebGL off did not help; since 2026-12-30 ligatures are off too. The glitch was never reproduced: what the shell sends is right, and xterm.js 4.19 on its own draws it right.
 - [x] **S** Java 26 and 27 added; 25 (LTS) stays the default.
 - [ ] **S** Remove `img/basement.jpeg` and `img/gray.jpg` if they aren't needed: nothing uses them.
 - [ ] **S** Tag `v1.0.0` and publish a GitHub release, so there is a known good version to go back to.

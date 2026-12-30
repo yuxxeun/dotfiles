@@ -3,5 +3,6 @@
   "lineHeight": "1.2",
   "cursorShape": "'BEAM'",
   "webGLRenderer": "false",
+  "disableLigatures": "true",
   "padding": "'16px 20px'"
 }
