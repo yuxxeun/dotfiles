@@ -12,12 +12,12 @@ palette = "mocha"
 # Line 1: where you are + git on the left; $fill pushes the rest (languages, duration, clock)
 # to the right edge. Works in every shell, unlike right_format which bash doesn't support.
 format = """
-[\u256d\u2500](overlay1) $directory$git_branch$git_status\
+[\u25cf](overlay1) $directory$git_branch$git_status\
 $fill\
 $nodejs$bun$deno${custom.pnpm}${custom.yarn}\
 $python$rust$golang$php$java$kotlin$dart$dotnet$ruby$lua$c\
 $cmd_duration$time
-[\u2570\u2500](overlay1)$character"""
+[\u2570\u25b8](overlay1) $character"""
 
 [fill]
 symbol = " "
@@ -178,5 +178,5 @@ format = "[\uf017 $time](text)"
 [character]
 # A lambda, as in functional programming; turns red when the last command failed.
 # For an icon instead: \U000F011B cat, \U000F0A43 dog, \U000F0EC0 penguin, \U000F0907 rabbit, \U000F03D2 owl
-success_symbol = "[\u03bb \u276f](bold mauve)"
-error_symbol = "[\u03bb \u276f](bold red)"
+success_symbol = "[\u03bb](bold mauve)"
+error_symbol = "[\u03bb](bold red)"

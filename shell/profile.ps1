@@ -59,7 +59,7 @@ if (Get-Module PSReadLine) {
 
 if (Test-Cmd eza) {
   Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
-  # Listing indented 3 columns, in line with the prompt text after "╭─ ".
+  # Listing indented 3 columns, in line with the lambda of the prompt.
   # Only on screen: redirected output stays plain eza.
   function Invoke-Eza {
     if ([Console]::IsOutputRedirected) { eza @args; return }

@@ -63,7 +63,7 @@ _init fzf      fzf --bash
 
 # Linux/mac-style aliases
 if has eza; then
-  # Listing indented 3 columns, in line with the prompt text after "╭─ ".
+  # Listing indented 3 columns, in line with the λ of the prompt ("╰▸ λ").
   # Only on screen: piped or redirected output stays plain eza.
   _ezi() {
     if [ -t 1 ]; then
