@@ -225,7 +225,7 @@ def render(fn=None, stretch=1.0):
     return grid, lines
 
 if __name__ == "__main__":
-    from photo2logo import TERMS, cell_aspect        # the same cell shapes as photo logos
+    from photo2logo import TERMS, cell_aspect, compact        # the same cell shapes as photo logos
     args = sys.argv[1:]
     style = "iblis"
     if "--style" in args:
@@ -239,7 +239,7 @@ if __name__ == "__main__":
         grid, lines = render(STYLES[style], cell_aspect(term))
         for name in ["logo.%s.txt" % term] + (["logo.txt"] if term == "wt" else []):
             with open(os.path.join(here, name), "w", encoding="utf-8", newline="\n") as f:
-                f.write("\n".join(lines) + "\n")
+                f.write("\n".join(compact(lines)) + "\n")
         sizes.append("%s %dx%d" % (term, len(grid[0]), len(lines)))
         if term == "wt": wt_grid = grid
     if args:                                           # enlarged PNG preview (square pixels)

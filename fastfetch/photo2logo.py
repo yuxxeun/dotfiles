@@ -318,6 +318,34 @@ def quadrants(px, pw, ph):
     return lines
 
 
+def compact(lines):
+    """The same picture with fewer colour codes: only what changes from one character to the next.
+    The console handles every code separately; a photo written out in full took a second to appear."""
+    done = []
+    for line in lines:
+        out, fg, bg, now = [], None, None, (None, None)     # now: the colours the terminal has at this point
+        for code, ch in re.findall(r"\x1b\[([\d;]*)m|([^\x1b])", line):
+            if not ch:
+                n = [int(x or 0) for x in code.split(";")]
+                while n:
+                    if n[0] == 38: fg, n = tuple(n[2:5]), n[5:]
+                    elif n[0] == 48: bg, n = tuple(n[2:5]), n[5:]
+                    else: fg, bg, n = None, None, n[1:]
+                continue
+            if bg and fg == bg: ch = " "                    # one colour: the background alone shows it
+            want = (now[0] if ch == " " else fg, bg)        # a space has no text colour
+            sgr = []
+            if (now[1] and not want[1]) or (now[0] and not want[0]):
+                sgr.append("0"); now = (None, None)
+                if ch == " ": want = (None, bg)
+            if want[0] and want[0] != now[0]: sgr.append("38;2;%d;%d;%d" % want[0])
+            if want[1] and want[1] != now[1]: sgr.append("48;2;%d;%d;%d" % want[1])
+            if sgr: out.append("\x1b[%sm" % ";".join(sgr))
+            out.append(ch); now = want
+        done.append("".join(out) + ("\x1b[0m" if now != (None, None) else ""))
+    return done
+
+
 def ask_style(photo, a, cell):
     """Show the photo in every style, side by side, and ask which one."""
     names = list(STYLES)
@@ -405,6 +433,7 @@ def main():
     for term in TERMS:
         cell = a.cell if (a.cell and term == here) else cell_aspect(term)
         lines, cols, rows = make(photo, a, a.style, cell)
+        lines = compact(lines)
         made[term] = (lines, cols, rows)
         for path in ([base + "." + term + ".txt"] + ([a.out] if term == here else [])):
             with open(path, "w", encoding="utf-8", newline="\n") as f:

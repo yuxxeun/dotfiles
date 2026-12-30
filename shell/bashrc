@@ -81,6 +81,12 @@ has bat  && alias cat='bat --paging=never --style=plain'
 has wget || alias wget='curl -LO --progress-bar'
 # logo.local.txt (your own photo, not in git) wins over the default logo
 # (photo logos come in one version per terminal: cells are taller in some)
+# fastfetch writes in many small pieces, slow on a Windows console: collect it, show it in one go
+_ff_show() {
+  if [ -t 1 ]; then
+    local out; out=$(command fastfetch --pipe false "$@"; printf x); printf '%s' "${out%x}"
+  else command fastfetch "$@"; fi
+}
 _ff() {
   local term logo
   case "${TERM_PROGRAM,,}" in hyper|vscode|wezterm|mintty) term="${TERM_PROGRAM,,}" ;; *) term=wt ;; esac
@@ -89,11 +95,11 @@ _ff() {
   if [ -f "$logo" ]; then   # photo logo; size written by photo2logo.py
     local w=28 h=13
     [ -f "${logo%.txt}.size" ] && read -r w h < "${logo%.txt}.size"
-    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" --logo-width "$w" --logo-height "$h" "$@"
+    _ff_show -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" --logo-width "$w" --logo-height "$h" "$@"
   else
     logo="$DOTFILES/fastfetch/logo.$term.txt"   # the default logo, drawn for this terminal
     [ -f "$logo" ] || logo="$DOTFILES/fastfetch/logo.txt"
-    command fastfetch -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" "$@"
+    _ff_show -c "$DOTFILES/fastfetch/config.jsonc" --logo "$logo" "$@"
   fi
 }
 has fastfetch && alias fastfetch='_ff'
