@@ -1,5 +1,5 @@
 {
-  "_comment": "Colour themes: the one source of colours. Every theme uses Catppuccin's colour names so the prompt and terminals work with any of them; scheme / vscode / vscodeExt name the theme in Windows Terminal and VS Code (Catppuccin when left out). Themes with from: omarchy come from Omarchy (github.com/basecamp/omarchy). Pick with `dot theme <name>` (per machine, config/theme.local).",
+  "_comment": "Colour themes: the one source of colours. Every theme uses Catppuccin's colour names so the prompt and terminals work with any of them; scheme / vscode / vscodeExt name the theme in Windows Terminal and VS Code (Catppuccin when left out). Themes with from: omarchy come from Omarchy (github.com/basecamp/omarchy). A theme may have its own prompt symbols: each pair in symbols is text in config/starship.toml and what replaces it. Pick with `dot theme <name>` (per machine, config/theme.local).",
   "latte": {
     "name": "Latte", "label": "Latte", "dark": false,
     "rosewater": "#dc8a78", "flamingo": "#dd7878", "pink": "#ea76cb", "mauve": "#8839ef", "red": "#d20f39", "maroon": "#e64553",
@@ -87,6 +87,30 @@
     "blue": "#7aa2f7", "lavender": "#9d7cd8", "text": "#c0caf5", "subtext1": "#a9b1d6", "subtext0": "#a9b1d6",
     "overlay2": "#737aa2", "overlay1": "#737aa2", "overlay0": "#565f89", "surface2": "#545c7e", "surface1": "#414868",
     "surface0": "#292e42", "base": "#24283b", "mantle": "#1f2335", "crust": "#1b1e2d"
+  },
+  "onyx": {
+    "name": "Onyx", "label": "Onyx", "dark": true, "scheme": "Onyx", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc",
+    "rosewater": "#dfe6ec", "flamingo": "#c7a9a6", "pink": "#b7a3c4", "mauve": "#8abde0", "red": "#e0757e", "maroon": "#cf8087",
+    "peach": "#c9966b", "yellow": "#c9b27c", "green": "#8fae8b", "teal": "#74a9a6", "sky": "#8cc3d9", "sapphire": "#6a9fc0",
+    "blue": "#a0b4ca", "lavender": "#a9b6d3", "text": "#d3d9e0", "subtext1": "#bcc4cd", "subtext0": "#a7b0bb", "overlay2": "#949eaa",
+    "overlay1": "#828c98", "overlay0": "#69727d", "surface2": "#4d545e", "surface1": "#3a3f47", "surface0": "#2d3137", "base": "#23262b",
+    "mantle": "#1d2024", "crust": "#17191c",
+    "symbols": {
+      "[\\u25cf](overlay1)": "[\\u25c8](mauve)",
+      "[\\u03bb]": "[\\u03a8]",
+      "\\uf07c  $path": "$path",
+      "\\uf1d3  $before_root_path": "$before_root_path",
+      "[on](overlay1) [$symbol$branch]": "[\\u2325 $branch]",
+      "\\uf071 $count": "\\u2020 $count",
+      "\\U000F03EB $count": "\\u25c7 $count",
+      "\\U000F012C $count": "\\u25c6 $count",
+      "\\uf0ec $count": "\\u2261 $count",
+      "\\U000F01B4 $count": "\\u2715 $count",
+      "\\U000F02D7 $count": "\\u2234 $count",
+      "\\U000F0328 $count": "\\u25bd $count",
+      "\\uf253 $duration": "\\u2206 $duration",
+      "\\uf017 $time": "\\u25cc $time"
+    }
   },
   "anduril-bluechip": {
     "name": "Anduril Bluechip", "label": "Anduril Bluechip", "dark": true, "scheme": "Anduril Bluechip", "vscode": "Catppuccin Mocha", "vscodeExt": "Catppuccin.catppuccin-vsc", "from": "omarchy",

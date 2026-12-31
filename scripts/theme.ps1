@@ -35,6 +35,10 @@ function Write-Starship($t) {
   # same prompt, palette swapped: copy of config/starship.toml with a [palettes.theme] block
   $src = [IO.File]::ReadAllText("$dot\config\starship.toml")
   $src = [regex]::Replace($src, '(?m)^palette\s*=.*$', 'palette = "theme"')
+  if ($t.P.symbols) {   # a theme's own prompt symbols, and no folder icons between them
+    foreach ($s in $t.P.symbols.PSObject.Properties) { $src = $src.Replace($s.Name, $s.Value) }
+    $src = [regex]::Replace($src, '(?ms)^\[directory\.substitutions\].*?(?=^\[)', '')
+  }
   $block = "`n[palettes.theme]   # $($t.Scheme), from config/themes.json`n" + (($t.P.PSObject.Properties | Where-Object { $_.Value -is [string] -and $_.Value -like '#*' } | ForEach-Object { "$($_.Name) = `"$($_.Value)`"" }) -join "`n") + "`n"
   $out = "$env:LOCALAPPDATA\dotfiles\starship.toml"
   New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null

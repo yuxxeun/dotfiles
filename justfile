@@ -79,7 +79,7 @@ show:
 
 # ── Look & feel ───────────────────────────────────────────────
 
-# colour theme on this machine: one of the 28 in config/themes.json (no name lists them)
+# colour theme on this machine: one of the 29 in config/themes.json (no name lists them)
 theme name="":
     & '{{dot}}\scripts\theme.ps1' '{{name}}'
     if ('{{name}}') { & '{{dot}}\install.ps1' -SkipPackages -SkipFont }

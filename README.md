@@ -54,7 +54,7 @@ Run `dot` from any folder to see every task. The ones you'll use:
 | `dot update` | pull the latest version and apply it |
 | `dot apply` | apply your edits (or after moving the folder) |
 | `dot doctor` | check that everything is in place |
-| `dot theme nord` | switch the colour theme: 28 to pick from, dark and light (`dot theme` shows them) |
+| `dot theme nord` | switch the colour theme: 29 to pick from, dark and light (`dot theme` shows them) |
 | `dot theme-check` | are the theme colours still what Catppuccin and Omarchy ship? |
 | `dot upgrade` | update the managed apps with winget |
 | `dot clean` | free disk space: package caches, old temp files, Recycle Bin (asks first) |
@@ -158,7 +158,7 @@ dot identity                                                       # list, and w
 
 ## Customize
 
-**Theme.** `dot theme <name>` recolours every terminal, VS Code, Hyper and the prompt at once. 28 themes;
+**Theme.** `dot theme <name>` recolours every terminal, VS Code, Hyper and the prompt at once. 29 themes;
 `dot theme` lists them in two groups, dark and light, with a colour swatch each.
 
 **Dark base**
@@ -171,6 +171,7 @@ dot identity                                                       # list, and w
 | `everforest` | warm, low-contrast forest greens |
 | `kanagawa` | ink-wash Japanese tones |
 | `tokyonight` | deep blue night, gentle neon |
+| `onyx` | elegant dark grey and steel with ice blue, and its own prompt symbols (`◈` `⌥` `◇` `∴` `Ψ`) |
 | `gruvbox` | retro warm browns and yellows |
 | `ristretto` | coffee-dark with warm fruit colours |
 | `jade-horse` | soft jade greens |
@@ -196,7 +197,7 @@ dot identity                                                       # list, and w
 | `lupine` | white with blue and violet |
 | `white` | pure white, greys only |
 
-Everything after `tokyonight` in the dark list, plus `flexoki-light`, `lupine` and `white`, comes from
+Everything after `onyx` in the dark list, plus `flexoki-light`, `lupine` and `white`, comes from
 [Omarchy](https://github.com/basecamp/omarchy)’s theme set (`dot theme` marks them). The colours live in [`config/themes.json`](config/themes.json)
 only; the choice is per machine. VS Code gets the matching theme extension (Catppuccin for themes that have none).
 `dot theme-check` compares the colours with Catppuccin and Omarchy upstream (`-Fix` takes the changes).
@@ -229,7 +230,7 @@ goes back. Only a screen too small for it gets fewer. A window you resize by han
 Hyper gets a small plugin of ours that sizes a window once, when it opens.
 
 **Neovim.** [`config/nvim`](config/nvim) (`dot edit nvim`). It starts with the colours of `dot theme`
-(a colour scheme of its own, built from `themes.json`, so all 28 themes work) and follows
+(a colour scheme of its own, built from `themes.json`, so all 29 themes work) and follows
 `dot theme` while it is open; `:DotTheme` (Space u t) picks one from inside Neovim, for every app.
 Plugins come from lazy.nvim the first time it starts, pinned in `lazy-lock.json`; `dot upgrade`
 updates them. Leader is Space: press it and wait for the list. `nvim` on its own opens on the
